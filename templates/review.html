@@ -9,26 +9,32 @@
 <body>
 {% macro source_link(key, label) %}
   <a class="source-link" href="{{ url_for('review', case_id=case_id, decision=decision.decision_id, source=key) }}#source-record"
-     {% if selected_field == key %}aria-current="true"{% endif %}>{{ label }} <span aria-hidden="true">↗</span></a>
+     {% if selected_field == key %}aria-current="true"{% endif %}><span>{{ label }}</span><span aria-hidden="true">↗</span></a>
 {% endmacro %}
+<a class="skip-link" href="#review">Skip to case review</a>
 <header class="masthead">
   <div class="mast-inner">
     <a class="brand" href="{{ url_for('review') }}"><span class="brand-mark" aria-hidden="true">+</span> MedDecision Continuity</a>
-    <span class="synthetic">Synthetic cases</span>
+    <span class="synthetic">Fictional case data</span>
   </div>
 </header>
-<main class="shell">
+<main class="shell" id="review" tabindex="-1">
   <div class="page-heading">
     <div>
       <p class="context">Hospital discharge → Primary care</p>
       <h1>Medication handoff review</h1>
     </div>
-    <nav class="case-picker" aria-label="Select a case">
+    <nav class="case-picker" aria-label="Select a fictional case">
       {% for case in cases %}
       <a href="{{ url_for('review', case_id=case.case_id) }}"
          {% if case.case_id == case_id %}aria-current="page"{% endif %}>Case {{ loop.index }}</a>
       {% endfor %}
     </nav>
+  </div>
+  <div class="case-summary">
+    <span class="context">Discharge record</span>
+    <strong>Case {{ case_id.split('-')[-1]|int }}</strong>
+    <span class="case-count">{{ decisions|length }} medication {{ 'decision' if decisions|length == 1 else 'decisions' }}</span>
   </div>
   <div class="workspace">
     <section class="panel timeline" aria-labelledby="timeline-title">
@@ -36,16 +42,17 @@
       <ol>
         {% for item in decisions %}
         <li>
-          <a href="{{ url_for('review', case_id=case_id, decision=item.decision_id) }}"
+          <a href="{{ url_for('review', case_id=case_id, decision=item.decision_id) }}#decision-review"
              {% if item.decision_id == decision.decision_id %}aria-current="page"{% endif %}>
             <strong>{{ item.medication }}</strong>
             <span class="action {{ item.action|replace(' ', '-') }}">{{ item.action }}</span>
+            {% if item.reason_excerpt_id is none %}<span class="timeline-note">Reason not documented</span>{% endif %}
           </a>
         </li>
         {% endfor %}
       </ol>
     </section>
-    <section class="panel decision" aria-labelledby="decision-title">
+    <section class="panel decision" id="decision-review" tabindex="-1" aria-labelledby="decision-title">
       <div class="panel-header"><h2 id="decision-title">Selected decision</h2></div>
       <div class="decision-body">
         <h3>{{ decision.medication }}</h3>
@@ -53,7 +60,7 @@
           <div><dt>Medication change</dt><dd>{{ source_link('change', decision.action|capitalize) }}</dd></div>
           <div><dt>Documented reason</dt><dd>
             {% if decision.reason_excerpt_id %}{{ source_link('reason', 'View documented reason') }}
-            {% else %}<span class="missing">Reason not documented</span>{% endif %}
+            {% else %}<span class="missing documentation-gap">Reason not documented</span>{% endif %}
           </dd></div>
           <div><dt>Supporting evidence</dt><dd>
             {% for item in evidence %}{{ source_link('evidence-' ~ loop.index0, item.document_title) }}
@@ -62,14 +69,14 @@
           <div><dt>Follow-up</dt><dd>
             {% for item in follow_ups %}
             {{ source_link('follow-up-' ~ loop.index0, 'View follow-up plan') }}
-            <span class="status">{{ 'Status not documented' if item.status is none else item.status }}</span>
+            <span class="status{% if item.status is none %} documentation-gap{% endif %}">{{ 'Status not documented' if item.status is none else item.status }}</span>
             {% else %}<span class="missing">No follow-up recorded</span>{% endfor %}
           </dd></div>
         </dl>
       </div>
     </section>
-    <section class="panel source" id="source-record" aria-labelledby="source-title">
-      <div class="panel-header"><h2 id="source-title">Source record</h2></div>
+    <section class="panel source" id="source-record" tabindex="-1" aria-labelledby="source-title">
+      <div class="panel-header"><h2 id="source-title">Source record</h2><span class="excerpt-label">Exact excerpt</span></div>
       <div class="source-body">
         <p class="context">
           {% if selected_field == 'reason' %}Documented reason
