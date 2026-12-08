@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Case review · MedDecision Continuity</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='review.css') }}">
+</head>
+<body>
+{% macro source_link(key, label) %}
+  <a class="source-link" href="{{ url_for('review', case_id=case_id, decision=decision.decision_id, source=key) }}#source-record"
+     {% if selected_field == key %}aria-current="true"{% endif %}>{{ label }} <span aria-hidden="true">↗</span></a>
+{% endmacro %}
+<header class="masthead">
+  <div class="mast-inner">
+    <a class="brand" href="{{ url_for('review') }}"><span class="brand-mark" aria-hidden="true">+</span> MedDecision Continuity</a>
+    <span class="synthetic">Synthetic cases</span>
+  </div>
+</header>
+<main class="shell">
+  <div class="page-heading">
+    <div>
+      <p class="context">Hospital discharge → Primary care</p>
+      <h1>Medication handoff review</h1>
+    </div>
+    <nav class="case-picker" aria-label="Select a case">
+      {% for case in cases %}
+      <a href="{{ url_for('review', case_id=case.case_id) }}"
+         {% if case.case_id == case_id %}aria-current="page"{% endif %}>Case {{ loop.index }}</a>
+      {% endfor %}
+    </nav>
+  </div>
+  <div class="workspace">
+    <section class="panel timeline" aria-labelledby="timeline-title">
+      <div class="panel-header"><h2 id="timeline-title">Medication timeline</h2></div>
+      <ol>
+        {% for item in decisions %}
+        <li>
+          <a href="{{ url_for('review', case_id=case_id, decision=item.decision_id) }}"
+             {% if item.decision_id == decision.decision_id %}aria-current="page"{% endif %}>
+            <strong>{{ item.medication }}</strong>
+            <span class="action {{ item.action|replace(' ', '-') }}">{{ item.action }}</span>
+          </a>
+        </li>
+        {% endfor %}
+      </ol>
+    </section>
+    <section class="panel decision" aria-labelledby="decision-title">
+      <div class="panel-header"><h2 id="decision-title">Selected decision</h2></div>
+      <div class="decision-body">
+        <h3>{{ decision.medication }}</h3>
+        <dl>
+          <div><dt>Medication change</dt><dd>{{ source_link('change', decision.action|capitalize) }}</dd></div>
+          <div><dt>Documented reason</dt><dd>
+            {% if decision.reason_excerpt_id %}{{ source_link('reason', 'View documented reason') }}
+            {% else %}<span class="missing">Reason not documented</span>{% endif %}
+          </dd></div>
+          <div><dt>Supporting evidence</dt><dd>
+            {% for item in evidence %}{{ source_link('evidence-' ~ loop.index0, item.document_title) }}
+            {% else %}<span class="missing">No evidence linked</span>{% endfor %}
+          </dd></div>
+          <div><dt>Follow-up</dt><dd>
+            {% for item in follow_ups %}
+            {{ source_link('follow-up-' ~ loop.index0, 'View follow-up plan') }}
+            <span class="status">{{ 'Status not documented' if item.status is none else item.status }}</span>
+            {% else %}<span class="missing">No follow-up recorded</span>{% endfor %}
+          </dd></div>
+        </dl>
+      </div>
+    </section>
+    <section class="panel source" id="source-record" aria-labelledby="source-title">
+      <div class="panel-header"><h2 id="source-title">Source record</h2></div>
+      <div class="source-body">
+        <p class="context">
+          {% if selected_field == 'reason' %}Documented reason
+          {% elif selected_field.startswith('evidence-') %}Supporting evidence
+          {% elif selected_field.startswith('follow-up-') %}Follow-up
+          {% else %}Medication change{% endif %}
+        </p>
+        <h3>{{ source.document_title }}</h3>
+        <blockquote><mark>{{ source.excerpt_text }}</mark></blockquote>
+        <dl class="reference">
+          <dt>Case ID</dt><dd>{{ case_id }}</dd>
+          <dt>Excerpt ID</dt><dd>{{ source.excerpt_id }}</dd>
+        </dl>
+      </div>
+    </section>
+  </div>
+</main>
+</body>
+</html>
