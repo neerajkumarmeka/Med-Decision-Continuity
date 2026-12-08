@@ -8,6 +8,14 @@
 
 MedDecision Continuity is a health informatics portfolio project about medication context across admission, ward and specialty transfers, and discharge. The **medication timeline** groups decisions by service and ward. The **selected decision** shows what changed and any linked earlier decision. The **source record** shows the exact sentence, where it was documented, when, and by which fictional author role.
 
+## Why this project matters
+
+**A medication list can show what changed while leaving the next care team to reconstruct why.** The original reason may be in an admission note, the first dose in the administration record, and the follow-up plan in a discharge pharmacist’s note. A referral can also carry an older dose alongside a signed discharge list. At a handoff, those details help the receiving team distinguish a temporary hold from a later stop, see what follow-up was planned, and recognize when records disagree.
+
+This is a practical problem across care settings. A two-hospital ICU study documented missed restarts and unintended continuation of temporary medications. A 43-hospital pneumonia study found that discharge prescriptions accounted for 93.2% of excess antibiotic days. In a hospital-to-skilled-nursing study, 142 of 199 admissions had at least one medication discrepancy. These findings describe the study populations and motivate the fictional scenarios in MDC. [ICU transfer study](https://pmc.ncbi.nlm.nih.gov/articles/PMC5803169/) · [Antibiotic duration study](https://pmc.ncbi.nlm.nih.gov/articles/PMC13258130/) · [Skilled nursing transition study](https://pubmed.ncbi.nlm.nih.gov/19291332/)
+
+MDC demonstrates how to keep **the decision, its earlier history, and its exact source** linked across a stay. It keeps a conflicting referral visible alongside the signed decision and labels missing reasons and follow-up status explicitly. The [case evidence notes](docs/case-evidence.md) map these design choices to the literature and the questions a reviewer can test.
+
 ![Case 1 showing admission, transfer, and discharge decisions with the metformin stop selected and its discharge reason highlighted](docs/review.png)
 
 ## Demo walkthrough
@@ -76,7 +84,7 @@ The export represents documented history. It does not send medication orders, in
 
 The expanded fixture passed **16 of 16 local automated tests** using Python 3.11.9, SQLite 3.45.1, and Flask 3.1.3. The answer key matched all **15 decisions across six synthetic stays**. The tests verify cross-case isolation, revision links, schedule versus dose changes, linked follow-up, separation of conflicting sources, FHIR references, and static demo links. All six exports also passed a structural check against [HL7’s FHIR R4 JSON schema](https://hl7.org/fhir/R4/validation.html).
 
-The [GitHub Actions workflow](.github/workflows/tests.yml) runs the tests and CLI verifier for pushes and pull requests targeting `main`. A [peer walkthrough](docs/peer-walkthrough.md) provides two tasks and an answer key for a future usability check.
+The [GitHub Actions workflow](.github/workflows/tests.yml) runs the tests and CLI verifier for pushes and pull requests targeting `main`. The [peer walkthrough](docs/peer-walkthrough.md) provides source-retrieval tasks and an answer key for a future usability check.
 
 These results describe software behavior on synthetic cases. The original course proposal's pilot targets were planning figures. A timed user comparison and clinical evaluation have yet to be conducted.
 
