@@ -1,15 +1,19 @@
 # MedDecision Continuity
 
-MedDecision Continuity is a health informatics portfolio project for reviewing medication changes during a simulated hospital-to-primary-care handoff. A reviewer can select a discharge decision and trace its change, documented reason, supporting evidence, or follow-up to the exact sentence in the fictional source record.
+**What changed at discharge, why did it change, and where was it documented?**
 
-![Case review showing the metformin decision and its highlighted reason from the discharge summary](docs/review.png)
+MedDecision Continuity is a health informatics portfolio project that simulates the hospital-to-primary-care medication handoff. The review page brings together a **medication timeline**, the **selected decision**, and its **source record**. Selecting a source link highlights the exact sentence behind a change, documented reason, supporting evidence, or follow-up.
 
-## Walkthrough
+![Case 1 review with the metformin stop selected, the exact reason highlighted in the discharge summary, and atorvastatin flagged for a missing reason](docs/review.png)
 
-1. Open **Case 1** and select **Metformin**. Click **View documented reason** to highlight the sentence explaining why it was stopped.
-2. Select **Fictional Laboratory Results** to see the creatinine trend linked as supporting evidence. Select **View follow-up plan** to see the recorded plan. Its status reads **Status not documented**.
-3. Select **Atorvastatin**. The hold links to the discharge summary, and the reason reads **Reason not documented**.
-4. Open **Cases 2 and 3** to review the start, restart, replacement, and dose-change examples.
+## Demo walkthrough
+
+1. Open **Case 1** and select **Metformin** in the timeline. Click **View documented reason**. The source panel highlights “Metformin was stopped because kidney function was declining.” It also shows the document title, case ID, and excerpt ID.
+2. Select **Fictional Laboratory Results** to inspect the creatinine trend as supporting evidence. Select **View follow-up plan** to inspect the recorded plan. Its status reads **Status not documented**.
+3. Select **Atorvastatin**. The timeline flags **Reason not documented**. Select **Held** to see the sentence that records the hold.
+4. Open **Cases 2 and 3** to see four more action types: start, restart, replacement, and dose change.
+
+On a narrow screen, the three panels stack. Selecting a medication jumps to its decision, and selecting a source link jumps to the exact excerpt.
 
 ## Run locally
 
@@ -43,7 +47,7 @@ A documented reason comes from its mapped source excerpt. Supporting evidence ha
 .\.venv\Scripts\python.exe .\verify_traceability.py
 ```
 
-The local release check passed **7 of 7 automated tests** using Python 3.11.9, SQLite 3.45.1, and Flask 3.1.3. The answer key matched all **six decisions across three synthetic cases**. Tests checked exact source display, missing-value behavior, case and decision navigation, and rejection of cross-case links for changes, reasons, evidence, and follow-up.
+The local release check passed **7 of 7 automated tests** using Python 3.11.9, SQLite 3.45.1, and Flask 3.1.3. The answer key matched all **six decisions across three synthetic cases**. Tests checked exact source display, missing-value behavior, case and decision navigation, and rejection of cross-case links for changes, reasons, evidence, and follow-up. The refreshed desktop and single-column layouts were visually checked in Chrome.
 
 These results describe software behavior on synthetic cases. The original course proposal's pilot targets were planning figures. A timed user comparison and clinical evaluation have yet to be conducted.
 
