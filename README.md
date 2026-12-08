@@ -1,5 +1,7 @@
 # MedDecision Continuity
 
+[![Tests](https://github.com/neerajkumarmeka/Med-Decision-Continuity/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/neerajkumarmeka/Med-Decision-Continuity/actions/workflows/tests.yml)
+
 **What changed at discharge, why did it change, and where was it documented?**
 
 MedDecision Continuity is a health informatics portfolio project that simulates the hospital-to-primary-care medication handoff. The review page brings together a **medication timeline**, the **selected decision**, and its **source record**. Selecting a source link highlights the exact sentence behind a change, documented reason, supporting evidence, or follow-up.
