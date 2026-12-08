@@ -47,7 +47,9 @@ A documented reason comes from its mapped source excerpt. Supporting evidence ha
 .\.venv\Scripts\python.exe .\verify_traceability.py
 ```
 
-The local release check passed **7 of 7 automated tests** using Python 3.11.9, SQLite 3.45.1, and Flask 3.1.3. The answer key matched all **six decisions across three synthetic cases**. Tests checked exact source display, missing-value behavior, case and decision navigation, and rejection of cross-case links for changes, reasons, evidence, and follow-up. The refreshed desktop and single-column layouts were visually checked in Chrome.
+The local release check passed **8 of 8 automated tests** using Python 3.11.9, SQLite 3.45.1, and Flask 3.1.3. The answer key matched all **six decisions across three synthetic cases**. Tests checked exact source display, missing-value behavior, case and decision navigation, and rejection of cross-case links. Cases 2 and 3 share an excerpt ID, and the tests verify that each case opens its own source text. The desktop and single-column layouts were visually checked in Chrome.
+
+The [GitHub Actions workflow](.github/workflows/tests.yml) runs the tests and CLI verifier for pushes and pull requests targeting `main`. A [peer walkthrough](docs/peer-walkthrough.md) provides two tasks and an answer key for a future usability check.
 
 These results describe software behavior on synthetic cases. The original course proposal's pilot targets were planning figures. A timed user comparison and clinical evaluation have yet to be conducted.
 

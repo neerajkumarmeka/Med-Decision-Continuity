@@ -23,17 +23,17 @@ VALUES ('case-001', 1, 'metformin-follow-up', NULL);
 
 INSERT INTO source_excerpt (case_id, excerpt_id, document_title, excerpt_text)
 VALUES
-    ('case-002', 'amlodipine-start', 'Fictional Discharge Summary',
+    ('case-002', 'discharge-change-01', 'Fictional Discharge Summary',
      'Amlodipine was started at discharge for persistent hypertension.');
 
 INSERT INTO medication_decision
     (decision_id, case_id, medication, action, change_excerpt_id, reason_excerpt_id)
 VALUES
-    (3, 'case-002', 'Amlodipine', 'started', 'amlodipine-start', 'amlodipine-start');
+    (3, 'case-002', 'Amlodipine', 'started', 'discharge-change-01', 'discharge-change-01');
 
 INSERT INTO source_excerpt (case_id, excerpt_id, document_title, excerpt_text)
 VALUES
-    ('case-003', 'losartan-restart', 'Fictional Discharge Summary',
+    ('case-003', 'discharge-change-01', 'Fictional Discharge Summary',
      'Losartan was restarted after blood pressure stabilized.'),
     ('case-003', 'omeprazole-replace', 'Fictional Discharge Summary',
      'Omeprazole was replaced with pantoprazole to match the discharge formulary.'),
@@ -43,6 +43,6 @@ VALUES
 INSERT INTO medication_decision
     (decision_id, case_id, medication, action, change_excerpt_id, reason_excerpt_id)
 VALUES
-    (4, 'case-003', 'Losartan', 'restarted', 'losartan-restart', 'losartan-restart'),
+    (4, 'case-003', 'Losartan', 'restarted', 'discharge-change-01', 'discharge-change-01'),
     (5, 'case-003', 'Omeprazole → pantoprazole', 'replaced', 'omeprazole-replace', 'omeprazole-replace'),
     (6, 'case-003', 'Furosemide', 'dose changed', 'furosemide-dose', 'furosemide-dose');
