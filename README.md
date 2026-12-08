@@ -2,6 +2,8 @@
 
 [![Tests](https://github.com/neerajkumarmeka/Med-Decision-Continuity/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/neerajkumarmeka/Med-Decision-Continuity/actions/workflows/tests.yml)
 
+**[Open the live browser demo](https://neerajkumarmeka.github.io/Med-Decision-Continuity/)** · Explore a fictional hospital stay and download its FHIR R4 bundle directly in your browser.
+
 **What changed about a medication during the hospital stay, and can the next care team recover the original reason?**
 
 MedDecision Continuity is a health informatics portfolio project about medication context across admission, ward and specialty transfers, and discharge. The **medication timeline** groups decisions by service and ward. The **selected decision** shows what changed and any linked earlier decision. The **source record** shows the exact sentence, where it was documented, when, and by which fictional author role.
