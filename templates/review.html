@@ -4,60 +4,80 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Case review · MedDecision Continuity</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='review.css') }}">
+  <link rel="stylesheet" href="{{ 'static/review.css' if config.STATIC_DEMO else url_for('static', filename='review.css') }}">
 </head>
 <body>
 {% macro source_link(key, label) %}
-  <a class="source-link" href="{{ url_for('review', case_id=case_id, decision=decision.decision_id, source=key) }}#source-record"
+  <a class="source-link" href="{{ review_url(case_id, decision.decision_id, key) }}#source-record"
      {% if selected_field == key %}aria-current="true"{% endif %}><span>{{ label }}</span><span aria-hidden="true">↗</span></a>
 {% endmacro %}
 <a class="skip-link" href="#review">Skip to case review</a>
 <header class="masthead">
   <div class="mast-inner">
-    <a class="brand" href="{{ url_for('review') }}"><span class="brand-mark" aria-hidden="true">+</span> MedDecision Continuity</a>
+    <a class="brand" href="{{ review_url() }}"><span class="brand-mark" aria-hidden="true">+</span> MedDecision Continuity</a>
     <span class="synthetic">Fictional case data</span>
   </div>
 </header>
 <main class="shell" id="review" tabindex="-1">
   <div class="page-heading">
     <div>
-      <p class="context">Hospital discharge → Primary care</p>
-      <h1>Medication handoff review</h1>
+      <p class="context">Admission → Transfers → Discharge</p>
+      <h1>Medication continuity review</h1>
     </div>
     <nav class="case-picker" aria-label="Select a fictional case">
       {% for case in cases %}
-      <a href="{{ url_for('review', case_id=case.case_id) }}"
+      <a href="{{ review_url(case.case_id) }}"
          {% if case.case_id == case_id %}aria-current="page"{% endif %}>Case {{ loop.index }}</a>
       {% endfor %}
     </nav>
   </div>
   <div class="case-summary">
-    <span class="context">Discharge record</span>
+    <span class="context">Inpatient stay</span>
     <strong>Case {{ case_id.split('-')[-1]|int }}</strong>
+    <span class="case-service">{{ case.label }}</span>
     <span class="case-count">{{ decisions|length }} medication {{ 'decision' if decisions|length == 1 else 'decisions' }}</span>
+    <a class="export-link" href="{{ case_id ~ '-r4.json' if config.STATIC_DEMO else url_for('export_fhir', case_id=case_id) }}"
+       download>Download FHIR R4 bundle</a>
   </div>
   <div class="workspace">
     <section class="panel timeline" aria-labelledby="timeline-title">
       <div class="panel-header"><h2 id="timeline-title">Medication timeline</h2></div>
-      <ol>
-        {% for item in decisions %}
-        <li>
-          <a href="{{ url_for('review', case_id=case_id, decision=item.decision_id) }}#decision-review"
+      {% for segment in segments.values() %}
+      <div class="timeline-segment">
+        <h3><time datetime="{{ segment.start_at }}">{{ segment.start_at|chart_time }}</time> · {{ segment.phase }}</h3>
+        <p>{{ segment.service }} · {{ segment.ward }}</p>
+        <ol>
+          {% for item in decisions if item.segment_id == segment.segment_id %}
+          <li>
+          <a href="{{ review_url(case_id, item.decision_id) }}#decision-review"
              {% if item.decision_id == decision.decision_id %}aria-current="page"{% endif %}>
-            <strong>{{ item.medication }}</strong>
+            <strong>{{ item.medication }}{% if item.replacement_medication %} → {{ item.replacement_medication }}{% endif %}</strong>
             <span class="action {{ item.action|replace(' ', '-') }}">{{ item.action }}</span>
             {% if item.reason_excerpt_id is none %}<span class="timeline-note">Reason not documented</span>{% endif %}
           </a>
-        </li>
-        {% endfor %}
-      </ol>
+          </li>
+          {% else %}
+          <li class="timeline-empty">No changes documented</li>
+          {% endfor %}
+        </ol>
+      </div>
+      {% endfor %}
     </section>
     <section class="panel decision" id="decision-review" tabindex="-1" aria-labelledby="decision-title">
       <div class="panel-header"><h2 id="decision-title">Selected decision</h2></div>
       <div class="decision-body">
-        <h3>{{ decision.medication }}</h3>
+        <h3>{{ decision.medication }}{% if decision.replacement_medication %} → {{ decision.replacement_medication }}{% endif %}</h3>
+        <p class="event-context"><time datetime="{{ decision.occurred_at }}">{{ decision.occurred_at|chart_time }}</time> · {{ decision_segment.service }} · {{ decision_segment.ward }}</p>
         <dl>
           <div><dt>Medication change</dt><dd>{{ source_link('change', decision.action|capitalize) }}</dd></div>
+          {% if decision.before_regimen and decision.after_regimen %}
+          <div class="regimen"><dt>Before</dt><dd>{{ decision.before_regimen }}</dd><dt>After</dt><dd>{{ decision.after_regimen }}</dd></div>
+          {% endif %}
+          {% if decision.previous_decision_id %}
+          <div><dt>Earlier decision</dt><dd>
+            <a class="related-link" href="{{ review_url(case_id, decision.previous_decision_id) }}#decision-review">View prior medication decision</a>
+          </dd></div>
+          {% endif %}
           <div><dt>Documented reason</dt><dd>
             {% if decision.reason_excerpt_id %}{{ source_link('reason', 'View documented reason') }}
             {% else %}<span class="missing documentation-gap">Reason not documented</span>{% endif %}
@@ -87,6 +107,9 @@
         <h3>{{ source.document_title }}</h3>
         <blockquote><mark>{{ source.excerpt_text }}</mark></blockquote>
         <dl class="reference">
+          <dt>Documented</dt><dd><time datetime="{{ source.documented_at }}">{{ source.documented_at|chart_time }}</time></dd>
+          <dt>Author role</dt><dd>{{ source.author_role }}</dd>
+          <dt>Source unit</dt><dd>{{ source_segment.service }} · {{ source_segment.ward }}</dd>
           <dt>Case ID</dt><dd>{{ case_id }}</dd>
           <dt>Excerpt ID</dt><dd>{{ source.excerpt_id }}</dd>
         </dl>

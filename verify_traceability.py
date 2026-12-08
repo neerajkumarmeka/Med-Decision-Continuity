@@ -1,6 +1,6 @@
-import sqlite3
 from contextlib import closing
-from pathlib import Path
+
+from stay import open_case_database
 
 
 CASE_ID = "case-001"
@@ -18,24 +18,16 @@ DECISION_QUERY = """
     LEFT JOIN source_excerpt AS r
       ON r.case_id = d.case_id AND r.excerpt_id = d.reason_excerpt_id
     WHERE d.case_id = ?
-    ORDER BY d.decision_id
+    ORDER BY d.occurred_at, d.decision_id
 """
 
 
 def main():
-    schema = Path(__file__).with_name("schema.sql").read_text(encoding="utf-8")
-
-    with closing(sqlite3.connect(":memory:")) as db:
-        # Enable enforcement on this connection before inserting any rows.
-        db.execute("PRAGMA foreign_keys = ON")
-        if db.execute("PRAGMA foreign_keys").fetchone() != (1,):
+    with closing(open_case_database()) as db:
+        if db.execute("PRAGMA foreign_keys").fetchone()[0] != 1:
             raise RuntimeError("SQLite foreign-key enforcement is off")
-        db.executescript(schema)
-
-        db.executescript(Path(__file__).with_name("seed.sql").read_text(encoding="utf-8"))
-
-        decisions = db.execute(DECISION_QUERY, (CASE_ID,)).fetchall()
-        second_case = db.execute(DECISION_QUERY, ("case-002",)).fetchall()
+        decisions = [tuple(row) for row in db.execute(DECISION_QUERY, (CASE_ID,))]
+        second_case = [tuple(row) for row in db.execute(DECISION_QUERY, ("case-002",))]
         evidence = db.execute(
             """
             SELECT d.medication, s.document_title, s.excerpt_text
@@ -48,7 +40,8 @@ def main():
             ORDER BY e.decision_id, e.excerpt_id
             """,
             (CASE_ID,),
-        ).fetchall()
+        )
+        evidence = [tuple(row) for row in evidence]
 
         follow_ups = db.execute(
             """
@@ -60,11 +53,21 @@ def main():
             ORDER BY f.follow_up_id
             """,
             (CASE_ID,),
-        ).fetchall()
+        )
+        follow_ups = [tuple(row) for row in follow_ups]
 
+    admission_title = "Fictional Admission Medication Review"
+    hold = "Metformin was held on admission pending review of kidney function."
+    transfer_title = "Fictional Cardiology Transfer Note"
+    schedule = (
+        "The carvedilol 6.25 mg doses were moved from 08:00 and 20:00 to 09:00 and 21:00 "
+        "to align with the receiving ward medication schedule."
+    )
     expected = [
-        ("Metformin", "stopped", SUMMARY, METFORMIN_REASON, SUMMARY, METFORMIN_REASON),
+        ("Metformin", "held", admission_title, hold, admission_title, hold),
+        ("Carvedilol", "schedule changed", transfer_title, schedule, transfer_title, schedule),
         ("Atorvastatin", "held", SUMMARY, "Atorvastatin was held.", None, None),
+        ("Metformin", "stopped", SUMMARY, METFORMIN_REASON, SUMMARY, METFORMIN_REASON),
     ]
     if decisions != expected:
         raise RuntimeError(f"Unexpected traceability results: {decisions!r}")

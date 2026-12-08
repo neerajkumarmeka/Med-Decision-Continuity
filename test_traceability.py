@@ -2,25 +2,31 @@ import sqlite3
 import unittest
 from contextlib import closing
 
-from app import app, open_case_database
+from app import app
+from stay import open_case_database
 from verify_traceability import DECISION_QUERY
 
 
 SUMMARY = "Fictional Discharge Summary"
 ANSWER_KEY = {
     "case-001": [
-        ("Metformin", "stopped", "Metformin was stopped because kidney function was declining.", True),
-        ("Atorvastatin", "held", "Atorvastatin was held.", False),
+        ("Metformin", "held", "Fictional Admission Medication Review",
+         "Metformin was held on admission pending review of kidney function.", True),
+        ("Carvedilol", "schedule changed", "Fictional Cardiology Transfer Note",
+         "The carvedilol 6.25 mg doses were moved from 08:00 and 20:00 to 09:00 and 21:00 "
+         "to align with the receiving ward medication schedule.", True),
+        ("Atorvastatin", "held", SUMMARY, "Atorvastatin was held.", False),
+        ("Metformin", "stopped", SUMMARY, "Metformin was stopped because kidney function was declining.", True),
     ],
     "case-002": [
-        ("Amlodipine", "started", "Amlodipine was started at discharge for persistent hypertension.", True),
+        ("Amlodipine", "started", SUMMARY, "Amlodipine was started at discharge for persistent hypertension.", True),
     ],
     "case-003": [
-        ("Losartan", "restarted", "Losartan was restarted after blood pressure stabilized.", True),
-        ("Omeprazole → pantoprazole", "replaced",
-         "Omeprazole was replaced with pantoprazole to match the discharge formulary.", True),
-        ("Furosemide", "dose changed",
+        ("Furosemide", "dose changed", "Fictional Ward Progress Note",
          "The furosemide dose was reduced from 40 mg to 20 mg daily after edema improved.", True),
+        ("Losartan", "restarted", SUMMARY, "Losartan was restarted after blood pressure stabilized.", True),
+        ("Omeprazole", "replaced", SUMMARY,
+         "Omeprazole was replaced with pantoprazole to match the discharge formulary.", True),
     ],
 }
 
@@ -42,10 +48,10 @@ class TraceabilityTests(unittest.TestCase):
                     self.assertEqual(
                         [tuple(row) for row in actual],
                         [
-                            (drug, action, SUMMARY, excerpt,
-                             SUMMARY if has_reason else None,
+                            (drug, action, title, excerpt,
+                             title if has_reason else None,
                              excerpt if has_reason else None)
-                            for drug, action, excerpt, has_reason in expected
+                            for drug, action, title, excerpt, has_reason in expected
                         ],
                     )
 
@@ -73,9 +79,9 @@ class TraceabilityTests(unittest.TestCase):
 
     def test_case_picker_and_decision_navigation(self):
         for path, excerpt in (
-            ("/", ANSWER_KEY["case-001"][0][2]),
-            ("/cases/case-002", ANSWER_KEY["case-002"][0][2]),
-            ("/cases/case-003?decision=6", ANSWER_KEY["case-003"][2][2]),
+            ("/", ANSWER_KEY["case-001"][-1][3]),
+            ("/cases/case-002", ANSWER_KEY["case-002"][0][3]),
+            ("/cases/case-003?decision=6", ANSWER_KEY["case-003"][0][3]),
         ):
             with self.subTest(path=path):
                 response = self.client.get(path)
@@ -84,7 +90,7 @@ class TraceabilityTests(unittest.TestCase):
 
     def test_each_source_link_displays_the_exact_excerpt(self):
         for field, excerpt in (
-            ("reason", ANSWER_KEY["case-001"][0][2]),
+            ("reason", ANSWER_KEY["case-001"][-1][3]),
             ("evidence-0", "Serum creatinine increased from 1.1 to 1.8 mg/dL during admission."),
             ("follow-up-0", "The discharge plan calls for primary care to review kidney function at follow-up."),
         ):
@@ -108,14 +114,17 @@ class TraceabilityTests(unittest.TestCase):
             ).fetchall()
             self.assertEqual([row["case_id"] for row in matches], ["case-002", "case-003"])
 
-        for case_id, other_case in (("case-002", "case-003"), ("case-003", "case-002")):
+        for case_id, decision_id, expected, other in (
+            ("case-002", 3, ANSWER_KEY["case-002"][0][3], ANSWER_KEY["case-003"][1][3]),
+            ("case-003", 4, ANSWER_KEY["case-003"][1][3], ANSWER_KEY["case-002"][0][3]),
+        ):
             with self.subTest(case_id=case_id):
-                response = self.client.get(f"/cases/{case_id}?source=reason")
+                response = self.client.get(f"/cases/{case_id}?decision={decision_id}&source=reason")
                 self.assertEqual(response.status_code, 200)
                 page = response.get_data(as_text=True)
                 self.assertIn("<dd>discharge-change-01</dd>", page)
-                self.assertIn(f"<mark>{ANSWER_KEY[case_id][0][2]}</mark>", page)
-                self.assertNotIn(ANSWER_KEY[other_case][0][2], page)
+                self.assertIn(f"<mark>{expected}</mark>", page)
+                self.assertNotIn(other, page)
 
     def test_unmapped_case_decision_and_source_return_404(self):
         for path in (

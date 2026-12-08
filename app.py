@@ -1,103 +1,80 @@
-import sqlite3
+import json
 from contextlib import closing
-from pathlib import Path
+from datetime import datetime
 
-from flask import Flask, abort, render_template, request
+from flask import Flask, Response, abort, render_template, request, url_for
+
+from fhir_export import build_stay_bundle
+from stay import decision_documents, decisions_for_stay, open_case_database, stay_segments
 
 
 app = Flask(__name__)
-PROJECT_DIR = Path(__file__).resolve().parent
-FIXTURE_SQL = "\n".join(
-    (PROJECT_DIR / filename).read_text(encoding="utf-8")
-    for filename in ("schema.sql", "seed.sql")
-)
 
 
-def open_case_database():
-    db = sqlite3.connect(":memory:")
-    try:
-        db.row_factory = sqlite3.Row
-        db.execute("PRAGMA foreign_keys = ON")
-        db.executescript(FIXTURE_SQL)
-    except BaseException:
-        db.close()
-        raise
-    return db
+@app.template_filter("chart_time")
+def chart_time(value):
+    time = datetime.fromisoformat(value)
+    return f"{time:%b} {time.day} · {time:%H:%M}"
+
+
+@app.template_global()
+def review_url(case_id=None, decision=None, source=None):
+    if app.config.get("STATIC_DEMO"):
+        if case_id is None:
+            return "index.html"
+        if decision is None:
+            return f"{case_id}.html"
+        return f"{case_id}-{decision}-{source or 'change'}.html"
+    if case_id is None:
+        return url_for("review")
+    return url_for("review", case_id=case_id, decision=decision, source=source)
 
 
 @app.get("/")
 @app.get("/cases/<case_id>")
 def review(case_id="case-001"):
     with closing(open_case_database()) as db:
-        cases = db.execute(
-            "SELECT DISTINCT case_id FROM medication_decision ORDER BY case_id"
-        ).fetchall()
-        decisions = db.execute(
-            """
-            SELECT decision_id, medication, action, change_excerpt_id, reason_excerpt_id
-            FROM medication_decision
-            WHERE case_id = ?
-            ORDER BY decision_id
-            """,
-            (case_id,),
-        ).fetchall()
-        if not decisions:
+        cases = db.execute("SELECT case_id, label FROM hospital_stay ORDER BY case_id").fetchall()
+        case = next((row for row in cases if row["case_id"] == case_id), None)
+        if case is None:
             abort(404)
 
-        selected_id = request.args.get("decision", str(decisions[0]["decision_id"]))
-        decision = next(
-            (row for row in decisions if str(row["decision_id"]) == selected_id), None
-        )
+        segments = {row["segment_id"]: row for row in stay_segments(db, case_id)}
+        decisions = decisions_for_stay(db, case_id)
+        if not decisions:
+            abort(404)
+        default = decisions[-1]
+        selected_id = request.args.get("decision", str(default["decision_id"]))
+        decision = next((row for row in decisions if str(row["decision_id"]) == selected_id), None)
         if decision is None:
             abort(404)
 
-        key = (case_id, decision["decision_id"])
-        evidence = db.execute(
-            """
-            SELECT s.excerpt_id, s.document_title
-            FROM decision_evidence AS e
-            JOIN source_excerpt AS s
-              ON s.case_id = e.case_id AND s.excerpt_id = e.excerpt_id
-            WHERE e.case_id = ? AND e.decision_id = ?
-            ORDER BY s.excerpt_id
-            """,
-            key,
-        ).fetchall()
-        follow_ups = db.execute(
-            """
-            SELECT excerpt_id, status
-            FROM decision_follow_up
-            WHERE case_id = ? AND decision_id = ?
-            ORDER BY follow_up_id
-            """,
-            key,
-        ).fetchall()
-
-        # Each selectable field resolves only through the active decision.
-        sources = {"change": decision["change_excerpt_id"]}
-        if decision["reason_excerpt_id"] is not None:
-            sources["reason"] = decision["reason_excerpt_id"]
-        sources.update(
-            (f"evidence-{index}", row["excerpt_id"]) for index, row in enumerate(evidence)
-        )
-        sources.update(
-            (f"follow-up-{index}", row["excerpt_id"]) for index, row in enumerate(follow_ups)
-        )
+        fields, evidence, follow_ups = decision_documents(db, decision)
         selected_field = request.args.get("source", "change")
-        if selected_field not in sources:
+        if selected_field not in fields:
             abort(404)
         source = db.execute(
-            """
-            SELECT excerpt_id, document_title, excerpt_text
-            FROM source_excerpt
-            WHERE case_id = ? AND excerpt_id = ?
-            """,
-            (case_id, sources[selected_field]),
+            "SELECT * FROM source_excerpt WHERE case_id = ? AND excerpt_id = ?",
+            (case_id, fields[selected_field]),
         ).fetchone()
 
     return render_template(
-        "review.html",
-        cases=cases, case_id=case_id, decisions=decisions, decision=decision,
-        evidence=evidence, follow_ups=follow_ups, source=source,
-        selected_field=selected_field,
+        "review.html", cases=cases, case_id=case_id, case=case,
+        segments=segments, decisions=decisions, decision=decision,
+        decision_segment=segments[decision["segment_id"]],
+        source_segment=segments[source["segment_id"]],
+        evidence=evidence, follow_ups=follow_ups, source=source, selected_field=selected_field,
+    )
+
+
+@app.get("/cases/<case_id>/fhir")
+def export_fhir(case_id):
+    with closing(open_case_database()) as db:
+        bundle = build_stay_bundle(db, case_id)
+    if bundle is None:
+        abort(404)
+    return Response(
+        json.dumps(bundle, ensure_ascii=False, indent=2),
+        mimetype="application/fhir+json",
+        headers={"Content-Disposition": f'attachment; filename="{case_id}-r4.json"'},
     )

@@ -30,11 +30,17 @@ h1 { margin: .2rem 0 0; font-size: clamp(2.1rem, 4.3vw, 3.55rem); line-height: 1
 .case-picker a[aria-current] { background: #0d5c55; color: #fff; }
 .case-summary { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: .85rem; row-gap: .1rem; padding: .75rem 1rem; margin-bottom: 1rem; background: #f8fcfb; border: 1px solid var(--border); border-radius: 10px; }
 .case-count { color: var(--muted); font-size: .86rem; }
+.case-service { color: var(--muted); font-size: .88rem; }
+.export-link { margin-left: auto; font-size: .84rem; font-weight: 650; text-underline-offset: .2em; }
 .workspace { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.12fr) minmax(0, 1.36fr); gap: 1rem; align-items: stretch; }
 .panel { min-width: 0; background: #fff; border: 1px solid var(--border); border-radius: 15px; box-shadow: 0 4px 12px #173c3910; }
 .panel-header { min-height: 3.5rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .2rem .5rem; padding: .9rem 1.2rem; border-bottom: 1px solid var(--border); }
 h2 { font-size: .95rem; margin: 0; }
-.timeline ol { margin: 1rem 1rem 1rem 1.25rem; padding: 0 0 0 1rem; border-left: 2px solid #c1dbd6; list-style: none; display: grid; gap: .7rem; }
+.timeline-segment { padding: .75rem 1rem; }
+.timeline-segment + .timeline-segment { border-top: 1px solid var(--border); }
+.timeline-segment h3 { margin: 0; font-size: .85rem; letter-spacing: 0; }
+.timeline-segment p, .event-context { margin: .3rem 0 .7rem; color: var(--muted); font-size: .82rem; }
+.timeline ol { margin: .55rem 0 0 .3rem; padding: 0 0 0 1rem; border-left: 2px solid #c1dbd6; list-style: none; display: grid; gap: .48rem; }
 .timeline li { position: relative; }
 .timeline li::before { content: ""; position: absolute; top: 1.2rem; left: -1.36rem; width: .6rem; height: .6rem; border: 2px solid #397d74; border-radius: 50%; background: white; }
 .timeline li:has(a[aria-current])::before { background: #117063; }
@@ -42,14 +48,19 @@ h2 { font-size: .95rem; margin: 0; }
 .timeline a:hover { background: #f4faf8; }
 .timeline a[aria-current] { border-color: #14766d; box-shadow: inset 3px 0 #14766d; background: #edf9f6; }
 .timeline-note { color: var(--muted); font-size: .76rem; }
+.timeline .timeline-empty { color: var(--muted); font-size: .82rem; padding: .25rem 0; }
+.timeline .timeline-empty::before { content: none; }
 .action { width: fit-content; border-radius: 99px; padding: .14rem .5rem; font-size: .75rem; font-weight: 700; text-transform: capitalize; color: #075e56; background: #dceeea; }
 .action.stopped { color: #882f32; background: #fbe7e7; }
 .action.held { color: #734b09; background: #fff0ce; }
-.action.restarted, .action.replaced, .action.dose-changed { color: #234a79; background: #e7eef9; }
+.action.restarted, .action.replaced, .action.dose-changed, .action.schedule-changed { color: #234a79; background: #e7eef9; }
 .decision-body, .source-body { padding: 1.2rem; }
 h3 { margin: 0 0 .85rem; overflow-wrap: anywhere; font-size: 1.45rem; letter-spacing: -.035em; line-height: 1.2; }
 dl { margin: 0; }
 .decision dl > div { padding: .62rem 0; border-top: 1px solid var(--border); }
+.decision .regimen { display: grid; grid-template-columns: max-content 1fr; gap: .3rem .65rem; align-items: baseline; }
+.regimen dd { margin: 0; font-size: .88rem; }
+.related-link { font-size: .9rem; font-weight: 650; text-underline-offset: .18em; }
 dt { font-weight: 700; font-size: .88rem; }
 dd { margin: .2rem 0 0; }
 .source-link { display: flex; min-height: 36px; align-items: center; justify-content: space-between; gap: .65rem; padding: .3rem .5rem; border: 1px solid transparent; border-radius: 7px; font-size: .9rem; font-weight: 650; text-underline-offset: .18em; }
@@ -74,6 +85,7 @@ mark { color: inherit; background: #fff0b3; }
   .workspace { grid-template-columns: 1fr; }
   .mast-inner { min-height: 60px; }
   .source-link { min-height: 44px; }
+  .export-link { width: 100%; margin-left: 0; }
   .brand-mark { display: none; }
   .synthetic { white-space: normal; text-align: center; }
 }
