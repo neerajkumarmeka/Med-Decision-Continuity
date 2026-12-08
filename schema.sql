@@ -63,6 +63,7 @@ CREATE TABLE decision_evidence (
     case_id TEXT NOT NULL,
     decision_id INTEGER NOT NULL,
     excerpt_id TEXT NOT NULL,
+    relationship TEXT NOT NULL DEFAULT 'supporting' CHECK (relationship IN ('supporting', 'conflicting')),
     PRIMARY KEY (case_id, decision_id, excerpt_id),
     FOREIGN KEY (case_id, decision_id)
         REFERENCES medication_decision (case_id, decision_id),

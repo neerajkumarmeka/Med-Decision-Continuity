@@ -9,6 +9,7 @@ from tempfile import TemporaryDirectory
 from app import app
 from build_demo import build_demo
 from stay import decisions_for_stay, open_case_database, stay_segments
+from test_traceability import ANSWER_KEY
 
 
 class Links(HTMLParser):
@@ -69,7 +70,7 @@ class StayExportTests(unittest.TestCase):
                     self.assertIn(value, page)
 
     def test_all_bundle_references_resolve_within_the_stay(self):
-        for case_id in ("case-001", "case-002", "case-003"):
+        for case_id in ANSWER_KEY:
             with self.subTest(case_id=case_id):
                 response = self.client.get(f"/cases/{case_id}/fhir")
                 self.assertEqual(response.status_code, 200)
@@ -141,9 +142,20 @@ class StayExportTests(unittest.TestCase):
                 for link in filter(None, parser.paths):
                     with self.subTest(page=page.name, link=link):
                         self.assertTrue((output / link).is_file())
-            for case_id in ("case-001", "case-002", "case-003"):
+            for case_id in ANSWER_KEY:
                 export = json.loads((output / f"{case_id}-r4.json").read_text(encoding="utf-8"))
                 self.assertEqual(export["id"], case_id)
+
+    def test_fhir_conflicting_referral_is_related_without_supporting_the_decision(self):
+        bundle = self.client.get("/cases/case-006/fhir").get_json()
+        entries = {entry["fullUrl"]: entry["resource"] for entry in bundle["entry"]}
+        referral_url, referral = next(
+            (url, item) for url, item in entries.items() if item["id"] == "snf-referral-older-dose"
+        )
+        self.assertEqual(referral["description"], "Conflicting documentation")
+        statement = entries[referral["context"]["related"][0]["reference"]]
+        self.assertEqual(statement["dosage"], [{"text": "20 mg daily"}])
+        self.assertNotIn({"reference": referral_url}, statement["derivedFrom"])
 
 
 if __name__ == "__main__":

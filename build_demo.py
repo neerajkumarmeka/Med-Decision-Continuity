@@ -31,7 +31,7 @@ def build_demo(output):
                 save(f"{case_id}-r4.json", f"{path}/fhir")
                 for decision in decisions_for_stay(db, case_id):
                     decision_id = decision["decision_id"]
-                    fields, _, _ = decision_documents(db, decision)
+                    fields, _, _, _ = decision_documents(db, decision)
                     for field in fields:
                         save(
                             f"{case_id}-{decision_id}-{field}.html",

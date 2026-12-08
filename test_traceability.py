@@ -28,6 +28,26 @@ ANSWER_KEY = {
         ("Omeprazole", "replaced", SUMMARY,
          "Omeprazole was replaced with pantoprazole to match the discharge formulary.", True),
     ],
+    "case-004": [
+        ("Lisinopril", "held", "Fictional ICU Admission Note",
+         "Home lisinopril was held on ICU admission because of hypotension.", True),
+        ("Pantoprazole", "started", "Fictional ICU Admission Note",
+         "Pantoprazole was started for stress ulcer prophylaxis during critical illness.", True),
+        ("Lisinopril", "restarted", "Fictional Step-down Medication Review",
+         "The receiving physician restarted home lisinopril after documenting stable blood pressure.", True),
+        ("Pantoprazole", "stopped", "Fictional Step-down Medication Review",
+         "The receiving physician stopped pantoprazole because the ICU-only prophylaxis indication had resolved.", True),
+    ],
+    "case-005": [
+        ("Ceftriaxone", "started", "Fictional Admission Treatment Note",
+         "IV ceftriaxone was started for community-acquired pneumonia.", True),
+        ("Ceftriaxone", "replaced", "Fictional Discharge Medication Reconciliation",
+         "IV ceftriaxone was replaced with oral cefpodoxime after the treating team documented clinical improvement.", True),
+    ],
+    "case-006": [
+        ("Furosemide", "dose changed", "Fictional Signed Discharge Medication List",
+         "The prescriber reduced furosemide from 40 mg to 20 mg daily after documenting orthostatic symptoms.", True),
+    ],
 }
 
 
@@ -105,6 +125,21 @@ class TraceabilityTests(unittest.TestCase):
         self.assertNotIn("View documented reason", hold)
         metformin = self.client.get("/cases/case-001?decision=1").get_data(as_text=True)
         self.assertIn("Status not documented", metformin)
+
+    def test_research_informed_case_navigation(self):
+        restart = self.client.get("/cases/case-004?decision=11&source=reason").get_data(as_text=True)
+        self.assertIn("/cases/case-004?decision=9#decision-review", restart)
+        self.assertIn(f"<mark>{ANSWER_KEY['case-004'][2][3]}</mark>", restart)
+
+        antibiotic_plan = self.client.get("/cases/case-005?decision=14&source=follow-up-0").get_data(as_text=True)
+        self.assertIn("May 15 as the last planned antibiotic day, counting inpatient doses from May 11.", antibiotic_plan)
+        self.assertIn(">Planned</span>", antibiotic_plan)
+
+        referral = self.client.get("/cases/case-006?decision=15&source=conflict-0").get_data(as_text=True)
+        self.assertIn("Conflicting documentation", referral)
+        self.assertIn("<mark>The referral lists furosemide 40 mg daily.</mark>", referral)
+        self.assertIn("<dd>20 mg daily</dd>", referral)
+        self.assertEqual(self.client.get("/cases/case-006?decision=15&source=evidence-0").status_code, 404)
 
     def test_reused_excerpt_id_resolves_to_the_active_case(self):
         with closing(open_case_database()) as db:

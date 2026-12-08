@@ -49,7 +49,7 @@ def review(case_id="case-001"):
         if decision is None:
             abort(404)
 
-        fields, evidence, follow_ups = decision_documents(db, decision)
+        fields, evidence, conflicting, follow_ups = decision_documents(db, decision)
         selected_field = request.args.get("source", "change")
         if selected_field not in fields:
             abort(404)
@@ -63,7 +63,8 @@ def review(case_id="case-001"):
         segments=segments, decisions=decisions, decision=decision,
         decision_segment=segments[decision["segment_id"]],
         source_segment=segments[source["segment_id"]],
-        evidence=evidence, follow_ups=follow_ups, source=source, selected_field=selected_field,
+        evidence=evidence, conflicting=conflicting, follow_ups=follow_ups,
+        source=source, selected_field=selected_field,
     )
 
 

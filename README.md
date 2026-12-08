@@ -17,6 +17,8 @@ MedDecision Continuity is a health informatics portfolio project about medicatio
 3. Return to the metformin discharge stop. Open the lab excerpt to see evidence recorded in the telemetry ward. The discharge follow-up plan is documented, and its status reads **Status not documented**.
 4. Select **Atorvastatin** to see a documented hold with **Reason not documented**. Use **Download FHIR R4 bundle** to inspect an export of the complete stay.
 
+**Cases 4–6** cover ICU-to-step-down reconciliation, an inpatient antibiotic course with a planned end date, and conflicting hospital-to-skilled-nursing transfer documents. The [case evidence notes](docs/case-evidence.md) connect each scenario to a primary study and give a task to try in the app.
+
 On a narrow screen, the three panels stack. Selecting a medication jumps to its decision, and selecting a source link jumps to the exact excerpt.
 
 ## Run locally
@@ -44,13 +46,13 @@ Open `demo-site/index.html` in a browser. The generated pages include working ca
 | File | Role |
 | --- | --- |
 | [schema.sql](schema.sql) | Defines hospital stays, ward segments, decisions, excerpts, evidence, and follow-up. Composite foreign keys keep references within a stay. |
-| [seed.sql](seed.sql) | Maps eight decisions across three fictional stays. Includes a scheduling change, a dose-amount change, and a later decision linked to an earlier hold. |
+| [seed.sql](seed.sql) | Maps 15 decisions across six fictional stays. Includes a scheduling change, a dose-amount change, a later decision linked to an earlier hold, and conflicting transfer documents. |
 | [stay.py](stay.py) and [app.py](app.py) | Open the fixture database with foreign-key enforcement and resolve the active stay, decision, and source field. |
 | [templates/review.html](templates/review.html) and [static/review.css](static/review.css) | Render the medication timeline, selected decision, and source record. |
 | [fhir_export.py](fhir_export.py) and [build_demo.py](build_demo.py) | Export HL7 FHIR R4 resources and generate the static browser demo. |
 | [verify_traceability.py](verify_traceability.py), [test_traceability.py](test_traceability.py), and [test_stay_export.py](test_stay_export.py) | Check exact sources, stay ordering, missing values, FHIR references, and static navigation. |
 
-A documented reason comes from its mapped source excerpt. Supporting evidence has its own links, so a lab result does not fill in a missing reason. Missing reason and follow-up status values remain SQL `NULL` and receive their display labels in the review page. A medication can appear at multiple points with a different action and source at each point.
+A documented reason comes from its mapped source excerpt. Supporting evidence and conflicting documentation have separate links. Missing reason and follow-up status values remain SQL `NULL` and receive their display labels in the review page. A medication can appear at multiple points with a different action and source at each point.
 
 ## HL7 FHIR R4 export
 
@@ -60,7 +62,7 @@ Each stay exports a FHIR R4 (4.0.1) [Bundle](https://hl7.org/fhir/R4/bundle.html
 | --- | --- |
 | [Encounter](https://hl7.org/fhir/R4/encounter.html) and Location | A parent inpatient encounter and dated child encounters for admission, transfer, and discharge linked through `partOf`. The child encounter records the service and ward. |
 | [MedicationStatement](https://hl7.org/fhir/R4/medicationstatement.html) | The documented medication status at each decision, with encounter context and dosage text when recorded. A replacement exports a stopped statement and an active statement for the replacement. Missing reasons produce no reason field. |
-| [DocumentReference](https://hl7.org/fhir/R4/documentreference.html) | Exact synthetic text as a UTF-8 attachment, tied to the source encounter and author role. A follow-up document can reference its medication statement while preserving the missing status. |
+| [DocumentReference](https://hl7.org/fhir/R4/documentreference.html) | Exact synthetic text as a UTF-8 attachment, tied to the source encounter and author role. Follow-up and conflicting documents can reference the medication statement through `context.related`. |
 | [Provenance](https://hl7.org/fhir/R4/provenance.html) | Connects the exported statements to the source excerpts and links a revision to its earlier statement when the fixture documents that relationship. |
 
 The export represents documented history. It does not send medication orders, ingest HL7 v2 messages, or connect to an EHR. Medication names and regimens use source text. The export has no terminology normalization or implementation-guide certification.
@@ -72,7 +74,7 @@ The export represents documented history. It does not send medication orders, in
 .\.venv\Scripts\python.exe .\verify_traceability.py
 ```
 
-The full-stay release passed **14 of 14 local automated tests** using Python 3.11.9, SQLite 3.45.1, and Flask 3.1.3. The answer key matched all **eight decisions across three synthetic stays**. The tests verify cross-case isolation, the admission-to-discharge revision link, schedule versus dose changes, FHIR references and exact source bytes, and static demo links. All three exports also passed a structural check against [HL7’s FHIR R4 JSON schema](https://hl7.org/fhir/R4/validation.html).
+The expanded fixture passed **16 of 16 local automated tests** using Python 3.11.9, SQLite 3.45.1, and Flask 3.1.3. The answer key matched all **15 decisions across six synthetic stays**. The tests verify cross-case isolation, revision links, schedule versus dose changes, linked follow-up, separation of conflicting sources, FHIR references, and static demo links. All six exports also passed a structural check against [HL7’s FHIR R4 JSON schema](https://hl7.org/fhir/R4/validation.html).
 
 The [GitHub Actions workflow](.github/workflows/tests.yml) runs the tests and CLI verifier for pushes and pull requests targeting `main`. A [peer walkthrough](docs/peer-walkthrough.md) provides two tasks and an answer key for a future usability check.
 

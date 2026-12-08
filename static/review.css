@@ -24,7 +24,7 @@ a:focus-visible { outline: 3px solid #ae6100; outline-offset: 3px; }
 .page-heading { display: flex; gap: 1rem; align-items: end; justify-content: space-between; margin-bottom: 1.4rem; }
 .context { margin: 0; color: var(--teal); font-size: .76rem; font-weight: 750; text-transform: uppercase; letter-spacing: .12em; }
 h1 { margin: .2rem 0 0; font-size: clamp(2.1rem, 4.3vw, 3.55rem); line-height: 1.08; letter-spacing: -.05em; }
-.case-picker { background: #fff; display: flex; gap: .2rem; border: 1px solid var(--border); padding: .25rem; border-radius: 10px; }
+.case-picker { background: #fff; display: flex; flex-wrap: wrap; gap: .2rem; border: 1px solid var(--border); padding: .25rem; border-radius: 10px; }
 .case-picker a { display: grid; place-items: center; min-height: 44px; white-space: nowrap; padding: .36rem .85rem; border-radius: 7px; text-decoration: none; font-weight: 650; font-size: .86rem; }
 .case-picker a:hover { background: #eaf4f1; }
 .case-picker a[aria-current] { background: #0d5c55; color: #fff; }
@@ -81,6 +81,7 @@ mark { color: inherit; background: #fff0b3; }
 .reference dd { margin: 0; font: .78rem/1.5 Consolas, monospace; color: var(--muted); overflow-wrap: anywhere; }
 @media (max-width: 960px) { .workspace { grid-template-columns: 1fr 1fr; } .source { grid-column: 1 / -1; } }
 @media (max-width: 620px) {
+  .case-picker { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 100%; }
   .page-heading { align-items: start; flex-direction: column; }
   .workspace { grid-template-columns: 1fr; }
   .mast-inner { min-height: 60px; }

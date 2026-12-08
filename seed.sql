@@ -85,3 +85,90 @@ VALUES ('case-001', 1, 'kidney-lab-trend');
 
 INSERT INTO decision_follow_up (case_id, decision_id, excerpt_id, status)
 VALUES ('case-001', 1, 'metformin-follow-up', NULL);
+
+-- Research-informed scenarios. See docs/case-evidence.md for the source studies.
+INSERT INTO hospital_stay (case_id, label) VALUES
+    ('case-004', 'ICU to step-down medication reconciliation'),
+    ('case-005', 'Pneumonia antibiotic handoff'),
+    ('case-006', 'Hospital to skilled nursing medication reconciliation');
+
+INSERT INTO stay_segment (case_id, segment_id, phase, service, ward, start_at, end_at)
+VALUES
+    ('case-004', 'admission', 'Admission', 'Critical care', 'Medical ICU',
+     '2026-05-04T08:00:00-04:00', '2026-05-06T14:00:00-04:00'),
+    ('case-004', 'transfer', 'Transfer', 'Hospital medicine', 'Step-down unit',
+     '2026-05-06T14:00:00-04:00', '2026-05-08T08:00:00-04:00'),
+    ('case-004', 'discharge', 'Discharge', 'Hospital medicine', 'Step-down unit',
+     '2026-05-08T08:00:00-04:00', '2026-05-08T12:00:00-04:00'),
+    ('case-005', 'admission', 'Admission', 'Hospital medicine', 'Medical ward',
+     '2026-05-11T08:00:00-04:00', '2026-05-14T08:00:00-04:00'),
+    ('case-005', 'discharge', 'Discharge', 'Hospital medicine', 'Medical ward',
+     '2026-05-14T08:00:00-04:00', '2026-05-14T12:00:00-04:00'),
+    ('case-006', 'admission', 'Admission', 'Hospital medicine', 'Medical ward',
+     '2026-05-18T08:00:00-04:00', '2026-05-21T08:00:00-04:00'),
+    ('case-006', 'discharge', 'Discharge', 'Hospital medicine', 'Medical ward',
+     '2026-05-21T08:00:00-04:00', '2026-05-21T12:00:00-04:00');
+
+INSERT INTO source_excerpt
+    (case_id, excerpt_id, document_title, excerpt_text, segment_id, author_role, documented_at)
+VALUES
+    ('case-004', 'icu-lisinopril-hold', 'Fictional ICU Admission Note',
+     'Home lisinopril was held on ICU admission because of hypotension.',
+     'admission', 'Intensivist', '2026-05-04T09:10:00-04:00'),
+    ('case-004', 'icu-pantoprazole-start', 'Fictional ICU Admission Note',
+     'Pantoprazole was started for stress ulcer prophylaxis during critical illness.',
+     'admission', 'Intensivist', '2026-05-04T09:10:00-04:00'),
+    ('case-004', 'stepdown-lisinopril-restart', 'Fictional Step-down Medication Review',
+     'The receiving physician restarted home lisinopril after documenting stable blood pressure.',
+     'transfer', 'Receiving physician', '2026-05-06T15:20:00-04:00'),
+    ('case-004', 'stepdown-pantoprazole-stop', 'Fictional Step-down Medication Review',
+     'The receiving physician stopped pantoprazole because the ICU-only prophylaxis indication had resolved.',
+     'transfer', 'Receiving physician', '2026-05-06T15:20:00-04:00'),
+    ('case-005', 'pneumonia-ceftriaxone-start', 'Fictional Admission Treatment Note',
+     'IV ceftriaxone was started for community-acquired pneumonia.',
+     'admission', 'Admitting physician', '2026-05-11T09:15:00-04:00'),
+    ('case-005', 'pneumonia-first-dose', 'Fictional Medication Administration Record',
+     'The first inpatient ceftriaxone dose was recorded on May 11 at 09:00.',
+     'admission', 'Ward nurse', '2026-05-11T09:10:00-04:00'),
+    ('case-005', 'pneumonia-oral-switch', 'Fictional Discharge Medication Reconciliation',
+     'IV ceftriaxone was replaced with oral cefpodoxime after the treating team documented clinical improvement.',
+     'discharge', 'Discharging physician', '2026-05-14T10:05:00-04:00'),
+    ('case-005', 'pneumonia-planned-end', 'Fictional Discharge Antibiotic Plan',
+     'The discharge pharmacist documented May 15 as the last planned antibiotic day, counting inpatient doses from May 11.',
+     'discharge', 'Discharge pharmacist', '2026-05-14T10:15:00-04:00'),
+    ('case-006', 'snf-referral-older-dose', 'Fictional Skilled Nursing Transfer Referral',
+     'The referral lists furosemide 40 mg daily.',
+     'discharge', 'Discharge coordinator', '2026-05-21T08:30:00-04:00'),
+    ('case-006', 'snf-furosemide-final', 'Fictional Signed Discharge Medication List',
+     'The prescriber reduced furosemide from 40 mg to 20 mg daily after documenting orthostatic symptoms.',
+     'discharge', 'Discharging physician', '2026-05-21T09:15:00-04:00'),
+    ('case-006', 'snf-corrected-list-sent', 'Fictional Pharmacy Handoff Note',
+     'The discharge pharmacist sent the signed corrected medication list to the receiving skilled nursing facility.',
+     'discharge', 'Discharge pharmacist', '2026-05-21T10:15:00-04:00');
+
+INSERT INTO medication_decision
+    (decision_id, case_id, medication, action, change_excerpt_id, reason_excerpt_id, segment_id,
+     occurred_at, before_regimen, after_regimen, replacement_medication, previous_decision_id)
+VALUES
+    (9, 'case-004', 'Lisinopril', 'held', 'icu-lisinopril-hold', 'icu-lisinopril-hold',
+     'admission', '2026-05-04T09:00:00-04:00', NULL, NULL, NULL, NULL),
+    (10, 'case-004', 'Pantoprazole', 'started', 'icu-pantoprazole-start', 'icu-pantoprazole-start',
+     'admission', '2026-05-04T09:05:00-04:00', NULL, NULL, NULL, NULL),
+    (11, 'case-004', 'Lisinopril', 'restarted', 'stepdown-lisinopril-restart', 'stepdown-lisinopril-restart',
+     'transfer', '2026-05-06T15:00:00-04:00', NULL, NULL, NULL, 9),
+    (12, 'case-004', 'Pantoprazole', 'stopped', 'stepdown-pantoprazole-stop', 'stepdown-pantoprazole-stop',
+     'transfer', '2026-05-06T15:05:00-04:00', NULL, NULL, NULL, 10),
+    (13, 'case-005', 'Ceftriaxone', 'started', 'pneumonia-ceftriaxone-start', 'pneumonia-ceftriaxone-start',
+     'admission', '2026-05-11T09:00:00-04:00', NULL, NULL, NULL, NULL),
+    (14, 'case-005', 'Ceftriaxone', 'replaced', 'pneumonia-oral-switch', 'pneumonia-oral-switch',
+     'discharge', '2026-05-14T10:00:00-04:00', NULL, NULL, 'Cefpodoxime', 13),
+    (15, 'case-006', 'Furosemide', 'dose changed', 'snf-furosemide-final', 'snf-furosemide-final',
+     'discharge', '2026-05-21T09:00:00-04:00', '40 mg daily', '20 mg daily', NULL, NULL);
+
+INSERT INTO decision_evidence (case_id, decision_id, excerpt_id, relationship) VALUES
+    ('case-005', 14, 'pneumonia-first-dose', 'supporting'),
+    ('case-006', 15, 'snf-referral-older-dose', 'conflicting');
+
+INSERT INTO decision_follow_up (case_id, decision_id, excerpt_id, status) VALUES
+    ('case-005', 14, 'pneumonia-planned-end', 'Planned'),
+    ('case-006', 15, 'snf-corrected-list-sent', 'Corrected list sent');

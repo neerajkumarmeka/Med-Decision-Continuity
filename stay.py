@@ -37,7 +37,7 @@ def decision_documents(db, decision):
     case_id, decision_id = decision["case_id"], decision["decision_id"]
     evidence = db.execute(
         """
-        SELECT s.excerpt_id, s.document_title
+        SELECT s.excerpt_id, s.document_title, e.relationship
         FROM decision_evidence AS e
         JOIN source_excerpt AS s USING (case_id, excerpt_id)
         WHERE e.case_id = ? AND e.decision_id = ?
@@ -57,6 +57,9 @@ def decision_documents(db, decision):
     fields = {"change": decision["change_excerpt_id"]}
     if decision["reason_excerpt_id"] is not None:
         fields["reason"] = decision["reason_excerpt_id"]
-    fields.update((f"evidence-{index}", item["excerpt_id"]) for index, item in enumerate(evidence))
+    supporting = [item for item in evidence if item["relationship"] == "supporting"]
+    conflicting = [item for item in evidence if item["relationship"] == "conflicting"]
+    fields.update((f"evidence-{index}", item["excerpt_id"]) for index, item in enumerate(supporting))
+    fields.update((f"conflict-{index}", item["excerpt_id"]) for index, item in enumerate(conflicting))
     fields.update((f"follow-up-{index}", item["excerpt_id"]) for index, item in enumerate(follow_ups))
-    return fields, evidence, follow_ups
+    return fields, supporting, conflicting, follow_ups

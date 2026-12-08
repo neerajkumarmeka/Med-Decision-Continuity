@@ -86,6 +86,11 @@
             {% for item in evidence %}{{ source_link('evidence-' ~ loop.index0, item.document_title) }}
             {% else %}<span class="missing">No evidence linked</span>{% endfor %}
           </dd></div>
+          {% if conflicting %}
+          <div><dt>Conflicting documentation</dt><dd>
+            {% for item in conflicting %}{{ source_link('conflict-' ~ loop.index0, item.document_title) }}{% endfor %}
+          </dd></div>
+          {% endif %}
           <div><dt>Follow-up</dt><dd>
             {% for item in follow_ups %}
             {{ source_link('follow-up-' ~ loop.index0, 'View follow-up plan') }}
@@ -101,6 +106,7 @@
         <p class="context">
           {% if selected_field == 'reason' %}Documented reason
           {% elif selected_field.startswith('evidence-') %}Supporting evidence
+          {% elif selected_field.startswith('conflict-') %}Conflicting documentation
           {% elif selected_field.startswith('follow-up-') %}Follow-up
           {% else %}Medication change{% endif %}
         </p>

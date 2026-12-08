@@ -72,11 +72,11 @@ def build_stay_bundle(db, case_id):
         deviceName=[{"name": "MedDecision Continuity fixture exporter", "type": "user-friendly-name"}],
     )
 
-    follow_up_links = {}
+    related_documents = {}
     for decision in decisions_for_stay(db, case_id):
         decision_id = str(decision["decision_id"])
         change = excerpts[decision["change_excerpt_id"]]
-        fields, evidence, follow_ups = decision_documents(db, decision)
+        fields, evidence, conflicting, follow_ups = decision_documents(db, decision)
         source_ids = list(dict.fromkeys([fields["change"], *([fields["reason"]] if "reason" in fields else [])]))
         derived_ids = list(dict.fromkeys(source_ids + [row["excerpt_id"] for row in evidence]))
         statement_fields = {
@@ -124,22 +124,24 @@ def build_stay_bundle(db, case_id):
             agent=[{"who": exporter}], entity=entities,
         )
         for follow_up in follow_ups:
-            follow_up_links.setdefault(follow_up["excerpt_id"], []).append(
-                (targets, follow_up["status"])
+            status = follow_up["status"]
+            related_documents.setdefault(follow_up["excerpt_id"], []).append(
+                (targets, "Follow-up status: " + (status if status is not None else "not documented"))
+            )
+        for excerpt in conflicting:
+            related_documents.setdefault(excerpt["excerpt_id"], []).append(
+                (targets, "Conflicting documentation")
             )
 
     for excerpt_id, excerpt in excerpts.items():
         context = {"encounter": [reference("Encounter", excerpt["segment_id"])]}
         fields = {}
-        if excerpt_id in follow_up_links:
-            links = follow_up_links[excerpt_id]
+        if excerpt_id in related_documents:
+            links = related_documents[excerpt_id]
             context["related"] = list({
                 target["reference"]: target for targets, _ in links for target in targets
             }.values())
-            fields["description"] = " · ".join(dict.fromkeys(
-                "Follow-up status: " + (status if status is not None else "not documented")
-                for _, status in links
-            ))
+            fields["description"] = " · ".join(dict.fromkeys(description for _, description in links))
         add(
             "DocumentReference", excerpt_id,
             status="current", subject=patient, author=[authors[excerpt["author_role"]]],
