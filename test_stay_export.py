@@ -135,7 +135,11 @@ class StayExportTests(unittest.TestCase):
         with TemporaryDirectory() as directory:
             output = Path(directory)
             build_demo(output)
-            self.assertIn("Documented reason", (output / "index.html").read_text(encoding="utf-8"))
+            home = (output / "index.html").read_text(encoding="utf-8")
+            library = (output / "cases.html").read_text(encoding="utf-8")
+            self.assertIn('href="cases.html"', home)
+            self.assertIn('href="case-006-15-conflict-0.html"', home)
+            self.assertIn("Hospital to skilled nursing medication reconciliation", library)
             for page in output.glob("*.html"):
                 parser = Links()
                 parser.feed(page.read_text(encoding="utf-8"))

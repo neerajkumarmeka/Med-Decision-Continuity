@@ -18,21 +18,37 @@ def chart_time(value):
 
 
 @app.template_global()
-def review_url(case_id=None, decision=None, source=None):
+def platform_url(page):
     if app.config.get("STATIC_DEMO"):
-        if case_id is None:
-            return "index.html"
+        return {"home": "index.html", "case_library": "cases.html"}[page]
+    return url_for(page)
+
+
+@app.template_global()
+def review_url(case_id, decision=None, source=None):
+    if app.config.get("STATIC_DEMO"):
         if decision is None:
             return f"{case_id}.html"
         return f"{case_id}-{decision}-{source or 'change'}.html"
-    if case_id is None:
-        return url_for("review")
     return url_for("review", case_id=case_id, decision=decision, source=source)
 
 
 @app.get("/")
+def home():
+    if "decision" in request.args or "source" in request.args:
+        return review("case-001")
+    return render_template("platform.html", cases=None)
+
+
+@app.get("/cases")
+def case_library():
+    with closing(open_case_database()) as db:
+        cases = db.execute("SELECT case_id, label FROM hospital_stay ORDER BY case_id").fetchall()
+    return render_template("platform.html", cases=cases)
+
+
 @app.get("/cases/<case_id>")
-def review(case_id="case-001"):
+def review(case_id):
     with closing(open_case_database()) as db:
         cases = db.execute("SELECT case_id, label FROM hospital_stay ORDER BY case_id").fetchall()
         case = next((row for row in cases if row["case_id"] == case_id), None)

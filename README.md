@@ -6,21 +6,31 @@
 
 **What changed about a medication during the hospital stay, and can the next care team recover the original reason?**
 
-MedDecision Continuity is a health informatics portfolio project about medication context across admission, ward and specialty transfers, and discharge. The **medication timeline** groups decisions by service and ward. The **selected decision** shows what changed and any linked earlier decision. The **source record** shows the exact sentence, where it was documented, when, and by which fictional author role.
+MedDecision Continuity (MDC) is an interactive health informatics prototype for reviewing medication decisions across admission, ward and specialty transfers, and discharge.
 
-## Why this project matters
+## Problem and effect
 
 **A medication list can show what changed while leaving the next care team to reconstruct why.** The original reason may be in an admission note, the first dose in the administration record, and the follow-up plan in a discharge pharmacist’s note. A referral can also carry an older dose alongside a signed discharge list. At a handoff, those details help the receiving team distinguish a temporary hold from a later stop, see what follow-up was planned, and recognize when records disagree.
 
 This is a practical problem across care settings. A two-hospital ICU study documented missed restarts and unintended continuation of temporary medications. A 43-hospital pneumonia study found that discharge prescriptions accounted for 93.2% of excess antibiotic days. In a hospital-to-skilled-nursing study, 142 of 199 admissions had at least one medication discrepancy. These findings describe the study populations and motivate the fictional scenarios in MDC. [ICU transfer study](https://pmc.ncbi.nlm.nih.gov/articles/PMC5803169/) · [Antibiotic duration study](https://pmc.ncbi.nlm.nih.gov/articles/PMC13258130/) · [Skilled nursing transition study](https://pubmed.ncbi.nlm.nih.gov/19291332/)
 
-MDC demonstrates how to keep **the decision, its earlier history, and its exact source** linked across a stay. It keeps a conflicting referral visible alongside the signed decision and labels missing reasons and follow-up status explicitly. The [case evidence notes](docs/case-evidence.md) map these design choices to the literature and the questions a reviewer can test.
+## Proposed solution
+
+MDC keeps **the medication decision, its earlier history, and its exact source** linked across a stay. The timeline groups decisions by service and ward. The review shows the selected change and any linked earlier decision. The source panel shows the exact excerpt, document title, author role, timestamp, and unit. Supporting evidence, conflicting records, and follow-up each have their own links. Missing reasons and follow-up status are labeled explicitly.
+
+| Page | What you can do |
+| --- | --- |
+| **Overview** | Browse fictional stays or jump directly into a skilled nursing handoff. |
+| **Case Library** | Choose among six scenarios by name. |
+| **Case Review** | Trace a medication change through the timeline, open its sources, and download the stay’s FHIR R4 bundle. |
+
+The case evidence notes connect the simulated scenarios to the hospital studies. [Case evidence notes](docs/case-evidence.md)
 
 ![Case 1 showing admission, transfer, and discharge decisions with the metformin stop selected and its discharge reason highlighted](docs/review.png)
 
 ## Demo walkthrough
 
-1. Open **Case 1**. The discharge decision **Metformin · Stopped** is selected by default. Click **View documented reason** to open the discharge summary sentence, then **View prior medication decision** to see the admission hold and its separate rationale in the hospital medicine ward.
+1. From **Overview**, select **Browse cases**, then open the hospital medicine to cardiology case (**Case 1**). The discharge decision **Metformin · Stopped** is selected by default. Click **View documented reason** to open the discharge summary sentence, then **View prior medication decision** to see the admission hold and its separate rationale in the hospital medicine ward.
 2. Select **Carvedilol** under the cardiology transfer. The before-and-after rows show that the administration times changed while the dose amount stayed at 6.25 mg. Case 3 shows a different event: furosemide decreased from 40 mg to 20 mg daily.
 3. Return to the metformin discharge stop. Open the lab excerpt to see evidence recorded in the telemetry ward. The discharge follow-up plan is documented, and its status reads **Status not documented**.
 4. Select **Atorvastatin** to see a documented hold with **Reason not documented**. Use **Download FHIR R4 bundle** to inspect an export of the complete stay.
@@ -49,16 +59,18 @@ To build a portable browser demo from the same Flask templates and fixture:
 
 Open `demo-site/index.html` in a browser. The generated pages include working case and source links and a FHIR download for each stay. The [manual Pages workflow](.github/workflows/demo.yml) can publish those files when GitHub Pages is enabled for the repository.
 
-## Data model
+## Repository guide
 
 | File | Role |
 | --- | --- |
 | [schema.sql](schema.sql) | Defines hospital stays, ward segments, decisions, excerpts, evidence, and follow-up. Composite foreign keys keep references within a stay. |
 | [seed.sql](seed.sql) | Maps 15 decisions across six fictional stays. Includes a scheduling change, a dose-amount change, a later decision linked to an earlier hold, and conflicting transfer documents. |
 | [stay.py](stay.py) and [app.py](app.py) | Open the fixture database with foreign-key enforcement and resolve the active stay, decision, and source field. |
-| [templates/review.html](templates/review.html) and [static/review.css](static/review.css) | Render the medication timeline, selected decision, and source record. |
+| [templates/](templates/) and [static/review.css](static/review.css) | Render the overview, case library, and case review with shared navigation and styling. |
 | [fhir_export.py](fhir_export.py) and [build_demo.py](build_demo.py) | Export HL7 FHIR R4 resources and generate the static browser demo. |
 | [verify_traceability.py](verify_traceability.py), [test_traceability.py](test_traceability.py), and [test_stay_export.py](test_stay_export.py) | Check exact sources, stay ordering, missing values, FHIR references, and static navigation. |
+| [docs/](docs/) | Contains study citations, case rationale, the peer walkthrough, and the review screenshot. |
+| [.github/workflows/](.github/workflows/) | Contains separate workflows for automated tests and demo deployment. |
 
 A documented reason comes from its mapped source excerpt. Supporting evidence and conflicting documentation have separate links. Missing reason and follow-up status values remain SQL `NULL` and receive their display labels in the review page. A medication can appear at multiple points with a different action and source at each point.
 
@@ -75,7 +87,7 @@ Each stay exports a FHIR R4 (4.0.1) [Bundle](https://hl7.org/fhir/R4/bundle.html
 
 The export represents documented history. It does not send medication orders, ingest HL7 v2 messages, or connect to an EHR. Medication names and regimens use source text. The export has no terminology normalization or implementation-guide certification.
 
-## Validation
+## Results and validation
 
 ```powershell
 .\.venv\Scripts\python.exe -m unittest -v
@@ -87,6 +99,12 @@ The expanded fixture passed **16 of 16 local automated tests** using Python 3.11
 The [GitHub Actions workflow](.github/workflows/tests.yml) runs the tests and CLI verifier for pushes and pull requests targeting `main`. The [peer walkthrough](docs/peer-walkthrough.md) provides source-retrieval tasks and an answer key for a future usability check.
 
 These results describe software behavior on synthetic cases. The original course proposal's pilot targets were planning figures. A timed user comparison and clinical evaluation have yet to be conducted.
+
+## Potential uses
+
+- **Clinical informatics education.** Ask learners to compare a signed discharge list with an older referral and cite the exact sentence behind each dose.
+- **Workflow design and usability evaluation.** Use the fictional cases to test whether a reviewer can reconstruct a decision across services, identify a documentation gap, and locate recorded follow-up.
+- **Interoperability demonstration.** Inspect a synthetic FHIR R4 bundle to see how encounters, medication statements, source documents, and provenance references connect.
 
 ## Course credit and scope
 

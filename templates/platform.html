@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ 'Case library' if cases is not none else 'Overview' }} · MedDecision Continuity</title>
+  <link rel="stylesheet" href="{{ 'static/review.css' if config.STATIC_DEMO else url_for('static', filename='review.css') }}">
+</head>
+<body>
+<a class="skip-link" href="#content">Skip to content</a>
+{% include "_header.html" %}
+<main class="shell platform-content" id="content" tabindex="-1">
+  {% if cases is none %}
+  <section class="platform-intro">
+    <p class="context">Admission → Transfers → Discharge</p>
+    <h1>Find the source behind a medication change</h1>
+    <p>Review a fictional hospital stay. Follow decisions across care settings and open the exact notes that document changes, reasons, and follow-up.</p>
+    <div class="platform-actions">
+      <a class="platform-button" href="{{ platform_url('case_library') }}">Browse cases</a>
+      <a class="platform-button secondary" href="{{ review_url('case-006', 15, 'conflict-0') }}">Try the skilled nursing handoff</a>
+    </div>
+  </section>
+  {% else %}
+  <section class="platform-intro">
+    <h1>Case library</h1>
+    <p>Choose a fictional stay to review its medication timeline, source records, and FHIR R4 export.</p>
+  </section>
+  <ul class="case-library">
+    {% for item in cases %}
+    <li><a class="panel library-card" href="{{ review_url(item.case_id) }}">
+      {{ item.label }} <span aria-hidden="true">→</span>
+    </a></li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</main>
+</body>
+</html>

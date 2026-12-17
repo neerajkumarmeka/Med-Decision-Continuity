@@ -99,7 +99,7 @@ class TraceabilityTests(unittest.TestCase):
 
     def test_case_picker_and_decision_navigation(self):
         for path, excerpt in (
-            ("/", ANSWER_KEY["case-001"][-1][3]),
+            ("/cases/case-001", ANSWER_KEY["case-001"][-1][3]),
             ("/cases/case-002", ANSWER_KEY["case-002"][0][3]),
             ("/cases/case-003?decision=6", ANSWER_KEY["case-003"][0][3]),
         ):

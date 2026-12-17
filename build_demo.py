@@ -22,7 +22,8 @@ def build_demo(output):
                 raise RuntimeError(f"Expected 200 for {path}, received {response.status_code}")
             (output / filename).write_bytes(response.data)
 
-        save("index.html", "/?source=reason")
+        save("index.html", "/")
+        save("cases.html", "/cases")
         with closing(open_case_database()) as db:
             for row in db.execute("SELECT case_id FROM hospital_stay ORDER BY case_id"):
                 case_id = row["case_id"]

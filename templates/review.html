@@ -12,12 +12,7 @@
      {% if selected_field == key %}aria-current="true"{% endif %}><span>{{ label }}</span><span aria-hidden="true">↗</span></a>
 {% endmacro %}
 <a class="skip-link" href="#review">Skip to case review</a>
-<header class="masthead">
-  <div class="mast-inner">
-    <a class="brand" href="{{ review_url() }}"><span class="brand-mark" aria-hidden="true">+</span> MedDecision Continuity</a>
-    <span class="synthetic">Fictional case data</span>
-  </div>
-</header>
+{% include "_header.html" %}
 <main class="shell" id="review" tabindex="-1">
   <div class="page-heading">
     <div>
