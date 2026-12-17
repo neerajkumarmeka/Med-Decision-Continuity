@@ -113,6 +113,6 @@ These results describe software behavior on synthetic cases. The original course
 
 I first encountered this problem during my **Pharm.D internship**. Pharm.D interns, medical interns, and nursing staff could see that a medication had changed and still struggle to find the reason. Sometimes the reason was missing from the chart. That experience motivated MDC’s focus on helping the next team recover the original rationale and see what still needs clarification.
 
-The project grew out of **Med Decision Continuity**, a team proposal for a simulated discharge-to-primary-care medication handoff pilot in **INFO-B505 Informatics Project Management** at **IU Indianapolis**. My workstream covered source mapping, traceability, risk, and evaluation. This portfolio implementation extends that workstream across the inpatient stay and documents its software validation separately from the course proposal.
+I conceived **MedDecision Continuity** based on that internship experience. My team later used the idea as the basis for a fictional medication handoff pilot in **INFO-B505 Informatics Project Management** at **IU Indianapolis**, where we focused on planning the proposed pilot. I developed the working application in this repository as a health informatics portfolio project.
 
 The demo uses manually mapped fictional records. Live EHR integration, automated extraction, and treatment recommendations are outside the project scope.
