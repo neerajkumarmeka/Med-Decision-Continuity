@@ -27,7 +27,7 @@ MDC keeps **the medication decision, its earlier history, and its exact source**
 
 The case evidence notes connect the simulated scenarios to the hospital studies. [Case evidence notes](docs/case-evidence.md)
 
-![Case 1 showing admission, transfer, and discharge decisions with the metformin stop selected and its discharge reason highlighted](docs/review.png)
+![Case 1 showing admission, transfer, and discharge decisions with the metformin stop selected and its discharge reason highlighted](docs/case-review-cream-plum.png)
 
 ## Demo walkthrough
 
@@ -69,7 +69,7 @@ Open `demo-site/index.html` in a browser. The generated pages include working ca
 | [schema.sql](schema.sql) | Defines hospital stays, ward segments, decisions, excerpts, evidence, and follow-up. Composite foreign keys keep references within a stay. |
 | [seed.sql](seed.sql) | Maps 15 decisions across six fictional stays. Includes a scheduling change, a dose-amount change, a later decision linked to an earlier hold, and conflicting transfer documents. |
 | [stay.py](stay.py) and [app.py](app.py) | Open the fixture database with foreign-key enforcement and resolve the active stay, decision, and source field. |
-| [templates/](templates/) and [static/review.css](static/review.css) | Render the overview, case library, and case review with shared navigation and styling. |
+| [templates/](templates/) and [static/interface.css](static/interface.css) | Render the overview, case library, and case review with shared navigation and styling. |
 | [fhir_export.py](fhir_export.py) and [build_demo.py](build_demo.py) | Export HL7 FHIR R4 resources and generate the static browser demo. |
 | [verify_traceability.py](verify_traceability.py), [test_traceability.py](test_traceability.py), and [test_stay_export.py](test_stay_export.py) | Check exact sources, stay ordering, missing values, FHIR references, and static navigation. |
 | [docs/](docs/) | Contains study citations, case rationale, the peer walkthrough, and the review screenshot. |

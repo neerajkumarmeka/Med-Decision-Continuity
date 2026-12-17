@@ -10,7 +10,7 @@ def build_demo(output):
     """Render the same Flask pages as linked files on a static host."""
     output.mkdir(parents=True, exist_ok=True)
     (output / "static").mkdir(exist_ok=True)
-    for asset in ("review.css", "pharmacy.js"):
+    for asset in ("interface.css", "pharmacy.js"):
         copyfile(PROJECT_DIR / "static" / asset, output / "static" / asset)
 
     app.config["STATIC_DEMO"] = True
