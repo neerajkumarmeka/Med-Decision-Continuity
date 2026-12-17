@@ -136,6 +136,11 @@ class StayExportTests(unittest.TestCase):
             output = Path(directory)
             build_demo(output)
             home = (output / "index.html").read_text(encoding="utf-8")
+            self.assertIn(
+                'property="og:image" content="https://neerajkumarmeka.github.io/Med-Decision-Continuity/static/case-review-cream-plum.png"',
+                home,
+            )
+            self.assertGreater((output / "static/case-review-cream-plum.png").stat().st_size, 0)
             library = (output / "cases.html").read_text(encoding="utf-8")
             self.assertIn('href="cases.html"', home)
             self.assertIn('href="case-006-15-conflict-0.html"', home)

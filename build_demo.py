@@ -12,6 +12,8 @@ def build_demo(output):
     (output / "static").mkdir(exist_ok=True)
     for asset in ("interface.css", "pharmacy.js"):
         copyfile(PROJECT_DIR / "static" / asset, output / "static" / asset)
+    preview = "case-review-cream-plum.png"
+    copyfile(PROJECT_DIR / "docs" / preview, output / "static" / preview)
 
     app.config["STATIC_DEMO"] = True
     try:

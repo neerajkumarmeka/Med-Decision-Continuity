@@ -4,6 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ 'Case library' if cases is not none else 'Overview' }} · MedDecision Continuity</title>
+  {% if cases is none %}
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://neerajkumarmeka.github.io/Med-Decision-Continuity/">
+  <meta property="og:title" content="MedDecision Continuity | Medication Handoff Traceability">
+  <meta property="og:description" content="Explore six fictional hospital stays, trace medication changes to their source records, and try a simulated pharmacist review.">
+  <meta property="og:image" content="https://neerajkumarmeka.github.io/Med-Decision-Continuity/static/case-review-cream-plum.png">
+  <meta property="og:image:alt" content="MedDecision Continuity case review showing the medication timeline and the exact sentence behind a discharge decision.">
+  {% endif %}
   <link rel="stylesheet" href="{{ 'static/interface.css' if config.STATIC_DEMO else url_for('static', filename='interface.css') }}">
 </head>
 <body>
