@@ -20,7 +20,11 @@ def chart_time(value):
 @app.template_global()
 def platform_url(page):
     if app.config.get("STATIC_DEMO"):
-        return {"home": "index.html", "case_library": "cases.html"}[page]
+        return {
+            "home": "index.html",
+            "case_library": "cases.html",
+            "pharmacy_review": "pharmacy-review.html",
+        }[page]
     return url_for(page)
 
 
@@ -94,4 +98,21 @@ def export_fhir(case_id):
         json.dumps(bundle, ensure_ascii=False, indent=2),
         mimetype="application/fhir+json",
         headers={"Content-Disposition": f'attachment; filename="{case_id}-r4.json"'},
+    )
+
+
+@app.get("/pharmacy-review")
+def pharmacy_review():
+    case_id = "case-006"
+    with closing(open_case_database()) as db:
+        decision = next(row for row in decisions_for_stay(db, case_id) if row["decision_id"] == 15)
+        fields, _, _, follow_ups = decision_documents(db, decision)
+        excerpts = {
+            row["excerpt_id"]: row for row in db.execute(
+                "SELECT * FROM source_excerpt WHERE case_id = ?", (case_id,)
+            )
+        }
+    return render_template(
+        "pharmacy.html", case_id=case_id, decision=decision, fields=fields,
+        excerpts=excerpts, handoff=follow_ups[0],
     )

@@ -91,6 +91,27 @@ mark { color: inherit; background: #fff0b3; }
 .case-library { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); list-style: none; padding: 0; gap: 1rem; }
 .library-card { display: flex; align-items: center; justify-content: space-between; gap: 1rem; height: 100%; padding: 1rem; font-weight: 650; }
 .library-card:hover { border-color: #064f4a; }
+.pharmacy-sources { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1rem; margin-top: .65rem; }
+.pharmacy-intro { padding-top: 0; }
+.pharmacy-source { display: flex; flex-direction: column; border-top: 4px solid #168176; }
+.pharmacy-source > a { align-self: flex-start; margin-top: auto; font-weight: 650; }
+.pharmacy-conflict { border-top-color: #a66b12; }
+.pharmacy-conflict .context { color: #79500d; }
+.pharmacy-sources h3 { margin-top: .4rem; }
+.pharmacy-sources blockquote, .pharmacy-section blockquote { margin: .7rem 0; padding: .75rem; background: #edf6f4; border-left: 3px solid #168176; border-radius: 0 .4rem .4rem 0; }
+.pharmacy-conflict blockquote { background: #fff7e8; border-left-color: #a66b12; }
+.pharmacy-dose { margin: 0; color: #064f4a; font-size: 1.65rem; font-weight: 700; }
+.pharmacy-conflict .pharmacy-dose { color: #79500d; }
+.pharmacy-workspace { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 23rem), 1fr)); gap: 1rem; margin-top: 1.25rem; align-items: start; }
+.pharmacy-section h2 { font-size: 1.12rem; }
+.pharmacy-section dt { margin-top: .5rem; }
+.pharmacy-statuses dd { display: inline-block; padding: .25rem .5rem; background: #edf6f4; border-radius: .35rem; }
+.pharmacy-statuses dd:last-child { color: #704600; background: #fff2d9; }
+.pharmacy-section form:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; }
+.pharmacy-section select { padding: .6rem; max-width: 100%; font: inherit; border: 1px solid var(--border); border-radius: .4rem; background: white; }
+.pharmacy-section label { flex-basis: 100%; font-weight: 650; }
+.pharmacy-section button { font: inherit; cursor: pointer; }
+.pharmacy-section time { color: var(--muted); font-size: .85rem; }
 @media (max-width: 960px) { .workspace { grid-template-columns: 1fr 1fr; } .source { grid-column: 1 / -1; } }
 @media (max-width: 620px) {
   .case-picker { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 100%; }

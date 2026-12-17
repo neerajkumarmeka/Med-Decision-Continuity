@@ -84,6 +84,9 @@
           {% if conflicting %}
           <div><dt>Conflicting documentation</dt><dd>
             {% for item in conflicting %}{{ source_link('conflict-' ~ loop.index0, item.document_title) }}{% endfor %}
+            {% if case_id == 'case-006' and decision.decision_id == 15 %}
+            <a class="related-link" href="{{ platform_url('pharmacy_review') }}">Review as clinical pharmacist</a>
+            {% endif %}
           </dd></div>
           {% endif %}
           <div><dt>Follow-up</dt><dd>

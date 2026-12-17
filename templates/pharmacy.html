@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pharmacy review · MedDecision Continuity</title>
+  <link rel="stylesheet" href="{{ 'static/review.css' if config.STATIC_DEMO else url_for('static', filename='review.css') }}">
+  <script defer src="{{ 'static/pharmacy.js' if config.STATIC_DEMO else url_for('static', filename='pharmacy.js') }}"></script>
+</head>
+<body>
+<a class="skip-link" href="#content">Skip to content</a>
+{% include "_header.html" %}
+<main class="shell platform-content" id="content" tabindex="-1">
+  <section class="platform-intro pharmacy-intro">
+    <p class="context">Case 6 · Hospital to skilled nursing</p>
+    <h1>Clinical pharmacist review</h1>
+    <p>Compare the conflicting {{ decision.medication|lower }} records, then record a simulated reconciliation action.</p>
+    <a class="related-link" href="{{ review_url(case_id, decision.decision_id) }}">Open the full medication timeline <span aria-hidden="true">→</span></a>
+  </section>
+
+  <section aria-labelledby="compare-title">
+    <h2 id="compare-title">Compare the source records</h2>
+    <div class="pharmacy-sources">
+      {% for field, label in [('conflict-0', 'Conflicting referral'), ('change', 'Signed discharge decision')] %}
+      {% set excerpt = excerpts[fields[field]] %}
+      <article class="panel source-body pharmacy-source{% if field == 'conflict-0' %} pharmacy-conflict{% endif %}">
+        <p class="context">{{ label }}</p>
+        <h3>{{ excerpt.document_title }}</h3>
+        <p class="pharmacy-dose">{{ decision.before_regimen if field == 'conflict-0' else decision.after_regimen }}</p>
+        <blockquote>{{ excerpt.excerpt_text }}</blockquote>
+        <p><time datetime="{{ excerpt.documented_at }}">{{ excerpt.documented_at|chart_time }}</time> · {{ excerpt.author_role }}</p>
+        <a href="{{ review_url(case_id, decision.decision_id, field) }}#source-record">View source details</a>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+
+  <div class="pharmacy-workspace">
+  <section class="panel source-body pharmacy-section" aria-labelledby="handoff-title">
+    <h2 id="handoff-title">Documented handoff</h2>
+    <dl class="pharmacy-statuses">
+      <dt>Communication</dt><dd>{{ handoff.status }}</dd>
+      <dt>Receiving facility confirmation</dt><dd>Receipt not documented</dd>
+    </dl>
+    <blockquote>{{ excerpts[handoff.excerpt_id].excerpt_text }}</blockquote>
+    <a href="{{ review_url(case_id, decision.decision_id, 'follow-up-0') }}#source-record">View pharmacy handoff note</a>
+  </section>
+
+  <section class="panel source-body pharmacy-section" aria-labelledby="review-title">
+    <h2 id="review-title">Simulate a review</h2>
+    <p>Review entries are saved in this browser when local storage is available.</p>
+    <form id="pharmacy-form" hidden>
+      <label for="review-action">Review action</label>
+      <select id="review-action" required>
+        <option value="">Choose an action</option>
+        <option value="clarification">Flag discrepancy for clarification</option>
+        <option value="signed">Verify the signed discharge decision</option>
+        <option value="handoff">Verify the corrected-list handoff note</option>
+      </select>
+      <button type="submit" class="platform-button">Record action</button>
+    </form>
+    <noscript><p>Enable JavaScript to record simulated review actions.</p></noscript>
+    <p id="review-feedback" role="status"></p>
+    <h3>Review history</h3>
+    <p id="review-empty">No simulated actions recorded.</p>
+    <ol id="review-history"></ol>
+  </section>
+  </div>
+</main>
+</body>
+</html>

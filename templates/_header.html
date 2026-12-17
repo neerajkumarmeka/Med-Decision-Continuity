@@ -4,6 +4,7 @@
     <nav class="platform-nav" aria-label="Main navigation">
       <a href="{{ platform_url('home') }}"{% if request.endpoint == 'home' and case_id is undefined %} aria-current="page"{% endif %}>Overview</a>
       <a href="{{ platform_url('case_library') }}"{% if request.endpoint == 'case_library' %} aria-current="page"{% endif %}>Case library</a>
+      <a href="{{ platform_url('pharmacy_review') }}"{% if request.endpoint == 'pharmacy_review' %} aria-current="page"{% endif %}>Pharmacy review</a>
     </nav>
     <span class="synthetic">Fictional case data</span>
   </div>

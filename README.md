@@ -23,6 +23,7 @@ MDC keeps **the medication decision, its earlier history, and its exact source**
 | **Overview** | Browse fictional stays or jump directly into a skilled nursing handoff. |
 | **Case Library** | Choose among six scenarios by name. |
 | **Case Review** | Trace a medication change through the timeline, open its sources, and download the stay’s FHIR R4 bundle. |
+| **Pharmacy Review** | Compare conflicting Case 6 records, verify what was communicated, and record simulated review actions in a browser-local history. |
 
 The case evidence notes connect the simulated scenarios to the hospital studies. [Case evidence notes](docs/case-evidence.md)
 
@@ -36,6 +37,8 @@ The case evidence notes connect the simulated scenarios to the hospital studies.
 4. Select **Atorvastatin** to see a documented hold with **Reason not documented**. Use **Download FHIR R4 bundle** to inspect an export of the complete stay.
 
 **Cases 4–6** cover ICU-to-step-down reconciliation, an inpatient antibiotic course with a planned end date, and conflicting hospital-to-skilled-nursing transfer documents. The [case evidence notes](docs/case-evidence.md) connect each scenario to a primary study and give a task to try in the app.
+
+In **Pharmacy Review**, compare the older referral against the signed discharge decision. Check the pharmacy note showing that the corrected list was sent and the separate field showing that receipt remains undocumented. Choose a review action and check the timestamped history. These simulations are saved in the current browser, separate from the fictional case record and FHIR export.
 
 On a narrow screen, the three panels stack. Selecting a medication jumps to its decision, and selecting a source link jumps to the exact excerpt.
 
@@ -107,6 +110,8 @@ These results describe software behavior on synthetic cases. The original course
 - **Interoperability demonstration.** Inspect a synthetic FHIR R4 bundle to see how encounters, medication statements, source documents, and provenance references connect.
 
 ## Course credit and scope
+
+I first encountered this problem during my **Pharm.D internship**. Pharmacy interns, medical interns, and nursing staff could see that a medication had changed and still struggle to find the reason. Sometimes the reason was missing from the chart. That experience motivated MDC’s focus on helping the next team recover the original rationale and see what still needs clarification.
 
 The project grew out of **Med Decision Continuity**, a team proposal for a simulated discharge-to-primary-care medication handoff pilot in **INFO-B505 Informatics Project Management** at **IU Indianapolis**. My workstream covered source mapping, traceability, risk, and evaluation. This portfolio implementation extends that workstream across the inpatient stay and documents its software validation separately from the course proposal.
 

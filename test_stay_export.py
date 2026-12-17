@@ -140,6 +140,11 @@ class StayExportTests(unittest.TestCase):
             self.assertIn('href="cases.html"', home)
             self.assertIn('href="case-006-15-conflict-0.html"', home)
             self.assertIn("Hospital to skilled nursing medication reconciliation", library)
+            pharmacy = (output / "pharmacy-review.html").read_text(encoding="utf-8")
+            self.assertIn("The referral lists furosemide 40 mg daily.", pharmacy)
+            self.assertIn("Receipt not documented", pharmacy)
+            self.assertIn('src="static/pharmacy.js"', pharmacy)
+            self.assertTrue((output / "static/pharmacy.js").is_file())
             for page in output.glob("*.html"):
                 parser = Links()
                 parser.feed(page.read_text(encoding="utf-8"))

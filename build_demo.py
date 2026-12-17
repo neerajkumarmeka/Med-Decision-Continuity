@@ -10,7 +10,8 @@ def build_demo(output):
     """Render the same Flask pages as linked files on a static host."""
     output.mkdir(parents=True, exist_ok=True)
     (output / "static").mkdir(exist_ok=True)
-    copyfile(PROJECT_DIR / "static" / "review.css", output / "static" / "review.css")
+    for asset in ("review.css", "pharmacy.js"):
+        copyfile(PROJECT_DIR / "static" / asset, output / "static" / asset)
 
     app.config["STATIC_DEMO"] = True
     try:
@@ -24,6 +25,7 @@ def build_demo(output):
 
         save("index.html", "/")
         save("cases.html", "/cases")
+        save("pharmacy-review.html", "/pharmacy-review")
         with closing(open_case_database()) as db:
             for row in db.execute("SELECT case_id FROM hospital_stay ORDER BY case_id"):
                 case_id = row["case_id"]
